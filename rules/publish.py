@@ -4,6 +4,8 @@ import hashlib
 import json
 import re
 import shutil
+
+from build import TOKEN, canonical, release_id
 from pathlib import Path
 
 ENTRY = ("base.conf", "default.module", "hk.module")
@@ -41,6 +43,12 @@ def stage(root, build):
         if out.exists() and out.read_bytes() != data:
             raise ValueError("Immutable release collision")
         out.write_bytes(data)
+    gaps = manifest["missing_approved"]
+    if gaps:
+        metadata = root / "review-metadata"
+        metadata.mkdir(exist_ok=True)
+        (metadata / (rid + ".json")).write_text(canonical(gaps))
+    verify_candidate(root, rid)
     old = active_id(root)
     if old == rid:
         return rid, "unchanged", []
@@ -54,10 +62,6 @@ def stage(root, build):
         for name in ENTRY + LISTS:
             before = rules(previous / name, old)
             after = rules(candidate / name, rid)
-            # An expanded PROXY-only list cannot create a new DIRECT path.
-            # All other routing or ordering changes go through iPhone review.
-            if name == "international-ai.list" and set(before) <= set(after):
-                continue
             if before != after:
                 reasons.append(f"{name}: routing content changed ({len(before)} to {len(after)} lines).")
     if manifest["missing_approved"]:
@@ -68,12 +72,27 @@ def stage(root, build):
     return rid, "published", []
 
 
+def verify_candidate(root, rid):
+    candidate = root / "r" / rid
+    if set(p.name for p in candidate.iterdir()) != set(ENTRY + LISTS):
+        raise ValueError("Incomplete preview")
+    files = {}
+    for name in ENTRY + LISTS:
+        body = (candidate / name).read_bytes().decode()
+        if TOKEN in body:
+            raise ValueError("Unresolved release token in " + name)
+        files[name] = body.replace(rid, TOKEN)
+    metadata = root / "review-metadata" / (rid + ".json")
+    gaps = json.loads(metadata.read_text()) if metadata.exists() else []
+    if release_id(files, gaps) != rid:
+        raise ValueError("Preview content does not match release ID")
+
+
 def promote(root, rid, expected, *, rollback=False):
     if not HEX.fullmatch(rid) or active_id(root) != expected:
         raise ValueError("Invalid release ID or active version changed")
     candidate = root / "r" / rid
-    if set(p.name for p in candidate.iterdir()) != set(ENTRY + LISTS):
-        raise ValueError("Incomplete preview")
+    verify_candidate(root, rid)
     if rollback and expected and expected != rid:
         (root / "withdrawn").mkdir(exist_ok=True)
         (root / "withdrawn" / expected).touch()

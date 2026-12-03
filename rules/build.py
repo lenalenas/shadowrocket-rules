@@ -19,12 +19,17 @@ def fingerprint(data):
 def canonical(data):
     return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
+def release_id(files, missing_approved):
+    """Hash the templates before inserting the ID into their own URLs."""
+    payload = {"files": files, "missing_approved": missing_approved} if missing_approved else files
+    return fingerprint(canonical(payload))
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 def approved(rules, names):
     """Preserve upstream matcher types for exactly the reviewed source names."""
-    allowed = set(names.split())
+    allowed = set(names)
     return {rule for rule in rules if rule.split(",")[0] in ("DOMAIN", "DOMAIN-SUFFIX")
             and rule.split(",")[1] in allowed}
 
@@ -91,9 +96,10 @@ def mainland_sources(snapshot, protected, hk_only):
 def groups_from(snapshot, policy):
     groups = {}
     for name, spec in policy["local"].items():
-        rules = {group_rule("DOMAIN", host) for host in spec["exact"].split()}
-        rules.update(group_rule("DOMAIN-SUFFIX", domain) for domain in spec["suffix"].split())
+        rules = {group_rule("DOMAIN", host) for host in spec["exact"]}
+        rules.update(group_rule("DOMAIN-SUFFIX", domain) for domain in spec["suffix"])
         groups[name] = rules
+    groups["protected"].update(geo_inputs(snapshot, ["openai", "anthropic"]))
     groups["protected"].update(snapshot["claude"]["rules"])
     groups["protected"].update(snapshot["voice"]["rules"])
     # If either the official feed or the maintained conversion is stale, hold the build.
@@ -147,7 +153,7 @@ def approved_gaps(files, groups, policy, orders):
     """Report approved names missing their group or shadowed in a mode that uses it."""
     missing = set()
     for group, names in policy["approved_sources"].items():
-        for host in names.split():
+        for host in names:
             labels = host.split(".")
             matched = ("DOMAIN," + host in groups[group] or
                        any("DOMAIN-SUFFIX," + ".".join(labels[i:]) in groups[group]
@@ -188,8 +194,11 @@ def build(snapshot, policy, base):
             else:
                 url = f"{policy['public_origin']}/r/{TOKEN}/{name}.list"
                 lines.append(f"RULE-SET,{url},{action}")
-        lines += ["# Anthropic source attribution: " + snapshot["claude"]["url"]]
+        lines += ["# Claude community rules (ma-wenqian): " + snapshot["claude"]["url"]]
         lines += ["# " + line for line in snapshot["license-claude"]["text"].splitlines()]
+        lines += ["# OpenAI and Anthropic domain records (v2fly): " + snapshot["geo-" + service]["url"]
+                  for service in ("openai", "anthropic")]
+        lines += ["# " + line for line in snapshot["license-v2fly"]["text"].splitlines()]
         files[profile + ".module"] = "\n".join(lines) + "\n"
         layout[profile] = order
     # Module order includes inline data, but data changes have their own footprint checks.
@@ -198,7 +207,7 @@ def build(snapshot, policy, base):
     missing = approved_gaps(files, groups, policy, orders)
     # A policy-only change can add a missing expectation without changing client rules.
     # Give such a candidate a distinct ID so it can be reviewed against the active one.
-    release = fingerprint(canonical({"files": files, "missing_approved": missing}) if missing else canonical(files))
+    release = release_id(files, missing)
     files = {name: body.replace(TOKEN, release) for name, body in files.items()}
     manifest = {
         "release_id": release, "layout_sha256": layout_sha,

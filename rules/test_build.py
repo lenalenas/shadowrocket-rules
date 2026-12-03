@@ -24,6 +24,21 @@ class BuildTests(unittest.TestCase):
             for profile in ("default", "hk"):
                 self.assertEqual(build.route(files, profile, address), "PROXY" if version == "voice" else "DIRECT")
 
+    def test_protected_services_win_over_conflicting_direct_rules(self):
+        policy = copy.deepcopy(self.policy)
+        targets = ["api.openai.com", "openai.qualtrics.com", "ant.dev", "api.anthropic.com",
+                   "accounts.google.com", "oauth2.googleapis.com", "appleid.apple.com",
+                   "inquiry.withpersona.com", "sdk.withpersona.com", "cdn.withpersona.com",
+                   "webrtc-stun.withpersona.com", "age.yoti.com", "auth0.com", "workos.com",
+                   "challenges.cloudflare.com", "recaptchaenterprise.googleapis.com",
+                   "hcaptcha.com", "funcaptcha.com", "js.stripe.com"]
+        policy["local"]["apple"]["exact"].extend(targets)
+        files, _ = build.build(self.snapshot, policy, self.base)
+        for profile in ("default", "hk"):
+            for target in targets:
+                with self.subTest(profile=profile, target=target):
+                    self.assertEqual(build.route(files, profile, target), "PROXY")
+
     def test_remote_html_unknown_matcher_and_empty_abort(self):
         for payload, kind in [(b"<!DOCTYPE html>", "rules"), (b"URL-REGEX,.*", "rules"),
                               (b"@@@", "geo"), (b'{"prefixes":[]}', "voice"),
@@ -123,7 +138,7 @@ IP-CIDR,8.8.8.8/32
     def test_missing_approved_name_is_reported_without_widening_routes(self):
         _, original = build.build(self.snapshot, self.policy, self.base)
         policy = copy.deepcopy(self.policy)
-        policy["approved_sources"]["mainland"] += " missed.example"
+        policy["approved_sources"]["mainland"].append("missed.example")
         files, manifest = build.build(self.snapshot, policy, self.base)
         self.assertEqual(manifest["missing_approved"], ["mainland\tmissed.example"])
         self.assertNotEqual(manifest["release_id"], original["release_id"])
@@ -131,19 +146,19 @@ IP-CIDR,8.8.8.8/32
 
     def test_shadowed_approval_is_reported(self):
         policy = copy.deepcopy(self.policy)
-        policy["local"]["protected"]["exact"] += " jd.com"
+        policy["local"]["protected"]["exact"].append("jd.com")
         _, manifest = build.build(self.snapshot, policy, self.base)
         self.assertIn("mainland\tjd.com", manifest["missing_approved"])
 
     def test_direct_cannot_open_an_entire_tld(self):
         policy = copy.deepcopy(self.policy)
-        policy["local"]["hk-services"]["suffix"] += " hk"
+        policy["local"]["hk-services"]["suffix"].append("hk")
         with self.assertRaisesRegex(ValueError, "invalid domain"):
             build.build(self.snapshot, policy, self.base)
 
     def test_unreferenced_list_is_rejected(self):
         policy = copy.deepcopy(self.policy)
-        policy["local"]["hk-persnoal"] = {"suffix": "", "exact": "test.example"}
+        policy["local"]["hk-persnoal"] = {"suffix": [], "exact": ["test.example"]}
         with self.assertRaisesRegex(ValueError, "hk-persnoal"):
             build.build(self.snapshot, policy, self.base)
 
