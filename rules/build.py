@@ -184,7 +184,7 @@ def build(snapshot, policy, base):
             files[name + ".list"] = license_comments(snapshot, name) + "\n".join(sorted(rules)) + "\n"
     direct, protected, layout = [], [], {}
     for profile, order in orders.items():
-        lines = ["#!name=DigitalOcean " + profile, "#!desc=Release " + TOKEN, "[Rule]"]
+        lines = ["#!name=Shadowrocket " + profile, "#!desc=Release " + TOKEN, "[Rule]"]
         for name, action in order:
             footprint = [f"{profile}\t{name}\t{r}" for r in sorted(groups[name])]
             (direct if action == "DIRECT" else protected).extend(footprint)

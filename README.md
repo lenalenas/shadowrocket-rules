@@ -1,6 +1,6 @@
 # Shadowrocket rules
 
-This repository builds the mainland China and Hong Kong rules for a saved Shadowrocket node. It requires no node credentials or access to the DigitalOcean server. The generator uses Python's standard library. Source URLs, revisions and notices are preserved in the bundled snapshot and generated files.
+This repository builds the mainland China and Hong Kong rules for a saved Shadowrocket node. The rules work with the node already saved on the device. The generator uses Python's standard library. Source URLs, revisions and notices are preserved in the bundled snapshot and generated files.
 
 ## Routing order
 
@@ -50,4 +50,4 @@ https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.mod
 
 The scheduled job checks upstream at 20:00 UTC (04:00 Taipei). GitHub schedules may run late. Download, validation and test failures stop publication. Unchanged output leaves the branch alone. Comment-only changes can advance v1 automatically. Changes to the international AI list require review because Hong Kong routes that list DIRECT. Other routing changes and missing approved domains leave v1 in place and trigger a review issue. The release branch retains the versioned rules used by older modules. To return to a tested version, run **rollback** with its ID and the current live ID. The withdrawn release requires explicit approval before it can become live again.
 
-Enable Actions and Issues in the repository. The workflow requests contents and issues write permissions. The repository does not need Pages, a PAT, SSH keys or DO credentials. In account notification settings, enable email for failed Actions runs and mentions for review issues. A missed schedule has no failed run to notify you about. See [GitHub scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) and [GitHub Actions notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs).
+Enable Actions and Issues in the repository. The workflow requests contents and issues write permissions. The repository does not need Pages, a PAT or SSH keys. In account notification settings, enable email for failed Actions runs and mentions for review issues. A missed schedule has no failed run to notify you about. See [GitHub scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) and [GitHub Actions notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs).
