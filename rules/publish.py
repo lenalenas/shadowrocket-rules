@@ -5,7 +5,7 @@ import json
 import re
 import shutil
 
-from build import TOKEN, canonical, fingerprint
+from build import TOKEN, canonical, release_id
 from pathlib import Path
 
 ENTRY = ("base.conf", "default.module", "hk.module")
@@ -84,8 +84,7 @@ def verify_candidate(root, rid):
         files[name] = body.replace(rid, TOKEN)
     metadata = root / "review-metadata" / (rid + ".json")
     gaps = json.loads(metadata.read_text()) if metadata.exists() else []
-    payload = {"files": files, "missing_approved": gaps} if gaps else files
-    if fingerprint(canonical(payload)) != rid:
+    if release_id(files, gaps) != rid:
         raise ValueError("Preview content does not match release ID")
 
 

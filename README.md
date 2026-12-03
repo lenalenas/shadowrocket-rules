@@ -2,6 +2,20 @@
 
 This repository builds the mainland China and Hong Kong rules for a saved Shadowrocket node. It requires no node credentials or access to the DigitalOcean server. The generator uses Python's standard library. Source URLs, revisions and notices are preserved in the bundled snapshot and generated files.
 
+## Routing order
+
+Enable one module at a time. Each module applies the first matching rule. The [generator](rules/build.py) sets the order shown below. The [base configuration](rules/base.conf) sends unmatched traffic through the saved proxy node.
+
+| First matching group, in order | Mainland module | Hong Kong module |
+| --- | --- | --- |
+| Protected services, including OpenAI, Claude, login and identity verification | PROXY | PROXY |
+| Other selected international AI services | PROXY | DIRECT |
+| Selected Apple, Zoom, mainland China and Hong Kong services | DIRECT | DIRECT |
+| Additional Hong Kong services and media selected for the Hong Kong module | Fall through | DIRECT |
+| All remaining traffic | PROXY | PROXY |
+
+The modules carry their protected rules inline so these take precedence even when the phone has no cached lists. Regional exceptions and approved upstream domains are in [policy.json](rules/policy.json).
+
 ## Third-party sources
 
 The build combines community rule lists and vendor network data with this project's [routing policy](rules/policy.json) and [base configuration](rules/base.conf). The table describes the bundled seed. Each community link identifies the revision used. Online builds resolve fresh revisions. The [snapshot](rules/seed/sources.json) records each input URL and SHA-256 digest, including the individual v2fly files. The [collector](rules/sources.py) parses the inputs and the [generator](rules/build.py) selects the rules and assigns their order and routing actions.
