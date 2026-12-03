@@ -1,0 +1,147 @@
+# Selected service records from https://github.com/v2fly/domain-list-community; filtered and converted.
+# MIT License
+# 
+# Copyright (c) 2018-2019 V2Ray
+# 
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+# 
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+DOMAIN,api.viu.now.com
+DOMAIN,asset.chase.com
+DOMAIN,bank.za.group
+DOMAIN,cathaypacific.chooose.today
+DOMAIN,cathaypacific.formstack.com
+DOMAIN,chase.com
+DOMAIN,d1k2us671qcoau.cloudfront.net
+DOMAIN,fps.hkicl.com.hk
+DOMAIN,hk.centanet.com
+DOMAIN,hk.indeed.com
+DOMAIN,hk.jobsdb.com
+DOMAIN,hk.on.cc
+DOMAIN,hk.trip.com
+DOMAIN,ibanking.standardchartered.com.hk
+DOMAIN,investments3.personal-banking.hsbc.com.hk
+DOMAIN,investments4.personal-banking.hsbc.com.hk
+DOMAIN,mcgw1-hb1.ibllc.com.cn
+DOMAIN,mcgw1-hb2.ibllc.com.cn
+DOMAIN,mcgw1.ibllc.com.cn
+DOMAIN,mtr.hkbus.app
+DOMAIN,myportfolio.personal-banking.hsbc.com.hk
+DOMAIN,openapi-quote.longbridge.cn
+DOMAIN,openapi-quote.longbridge.com
+DOMAIN,openapi-trade.longbridge.cn
+DOMAIN,openapi-trade.longbridge.com
+DOMAIN,openapi.longbridge.cn
+DOMAIN,openapi.longbridge.com
+DOMAIN,payme.hsbc.com.hk
+DOMAIN,retailbank.hsbc.com.hk
+DOMAIN,secure.chase.com
+DOMAIN,servicing.hsbc.com.hk
+DOMAIN,static5.orstatic.com
+DOMAIN,viu.com
+DOMAIN,www.28hse.com
+DOMAIN,www.business.hsbc.com.hk
+DOMAIN,www.cathayagent.com
+DOMAIN,www.cathaycargoterminal.com
+DOMAIN,www.cathaydining.com
+DOMAIN,www.cathaypacificcarrental.com
+DOMAIN,www.chase.com
+DOMAIN,www.chbank.com
+DOMAIN,www.citibank.com.hk
+DOMAIN,www.citybus.com.hk
+DOMAIN,www.cityline.com
+DOMAIN,www.citysuper.com.hk
+DOMAIN,www.clp.com.hk
+DOMAIN,www.consumer.org.hk
+DOMAIN,www.cpjobs.com
+DOMAIN,www.ctgoodjobs.hk
+DOMAIN,www.cxagents.com
+DOMAIN,www.dahsing.com
+DOMAIN,www.dbs.com.hk
+DOMAIN,www.discoverhongkong.com
+DOMAIN,www.elebank.com
+DOMAIN,www.fairwood.com.hk
+DOMAIN,www.foodpanda.hk
+DOMAIN,www.fortress.com.hk
+DOMAIN,www.fubonbank.com.hk
+DOMAIN,www.futuhk.com
+DOMAIN,www.ha.org.hk
+DOMAIN,www.hkbea.com
+DOMAIN,www.hkbn.net
+DOMAIN,www.hkeaa.edu.hk
+DOMAIN,www.hkelectric.com
+DOMAIN,www.hket.com
+DOMAIN,www.hkex.com.hk
+DOMAIN,www.hkt.com
+DOMAIN,www.hkticketing.com
+DOMAIN,www.hktramways.com
+DOMAIN,www.hku.hk
+DOMAIN,www.hongkongairport.com
+DOMAIN,www.hongkongpost.hk
+DOMAIN,www.hsbc.com.hk
+DOMAIN,www.ibkr.com.cn
+DOMAIN,www.interactivebrokers.com.hk
+DOMAIN,www.interactivebrokers.hk
+DOMAIN,www.itiger.com
+DOMAIN,www.jupas.edu.hk
+DOMAIN,www.klook.com
+DOMAIN,www.kmb.hk
+DOMAIN,www.mannings.com.hk
+DOMAIN,www.maxims.com.hk
+DOMAIN,www.midland.com.hk
+DOMAIN,www.mpfa.org.hk
+DOMAIN,www.mtr.com.hk
+DOMAIN,www.ocbc.com.hk
+DOMAIN,www.oceanpark.com.hk
+DOMAIN,www.octopus.com.hk
+DOMAIN,www.online-banking.business.hsbc.com.hk
+DOMAIN,www.price.com.hk
+DOMAIN,www.publicbank.com.hk
+DOMAIN,www.redcross.org.hk
+DOMAIN,www.rthk.hk
+DOMAIN,www.shacombank.com.hk
+DOMAIN,www.smartone.com
+DOMAIN,www.starferry.com.hk
+DOMAIN,www.towngas.com
+DOMAIN,www.urbtix.hk
+DOMAIN,www.viu.com
+DOMAIN,www.winglungbank.com.hk
+DOMAIN-SUFFIX,alipayhk.com
+DOMAIN-SUFFIX,asiamiles.com
+DOMAIN-SUFFIX,bochk.com
+DOMAIN-SUFFIX,cathay.com
+DOMAIN-SUFFIX,cathaycargo.com
+DOMAIN-SUFFIX,cathayholidays.com
+DOMAIN-SUFFIX,cathaypacific.com
+DOMAIN-SUFFIX,cathaypacificcargo.com
+DOMAIN-SUFFIX,coffee-concepts.com
+DOMAIN-SUFFIX,gov.hk
+DOMAIN-SUFFIX,hangseng.com
+DOMAIN-SUFFIX,hk01.com
+DOMAIN-SUFFIX,hkbn.net
+DOMAIN-SUFFIX,hkexpress.com
+DOMAIN-SUFFIX,hktvmall.com
+DOMAIN-SUFFIX,ibkr.com
+DOMAIN-SUFFIX,ibllc.com
+DOMAIN-SUFFIX,interactivebrokers.com
+DOMAIN-SUFFIX,mox.com
+DOMAIN-SUFFIX,mytvsuper.com
+DOMAIN-SUFFIX,openrice.com
+DOMAIN-SUFFIX,scmp.com
+DOMAIN-SUFFIX,tvb.com
+DOMAIN-SUFFIX,viu.tv
+DOMAIN-SUFFIX,welab.bank
