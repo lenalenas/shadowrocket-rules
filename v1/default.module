@@ -1,5 +1,6 @@
-#!name=Shadowrocket default
-#!desc=Release 772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6
+#!name=Default (legacy)
+#!desc=After refreshing base.conf, disable this module.
+# Release 046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c
 [Rule]
 DOMAIN,account.apple.com,PROXY
 DOMAIN,accounts.google.com,PROXY
@@ -673,11 +674,10 @@ IP-CIDR,9.205.94.183/32,PROXY,no-resolve
 IP-CIDR,9.205.94.184/32,PROXY,no-resolve
 IP-CIDR,9.205.94.185/32,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/32,PROXY,no-resolve
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/international-ai.list,PROXY
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/apple.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/zoom.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/mainland.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/hk-services.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/apple.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/zoom.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/mainland.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/hk-services.list,DIRECT
 # Claude community rules (ma-wenqian): https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/b8054cd055813f9a1b04f5113eef3f0ca13022f2/rules/claude.list
 # MIT License
 # 
