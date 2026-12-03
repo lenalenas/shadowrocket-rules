@@ -169,8 +169,18 @@ def build(snapshot, policy, base):
     if TOKEN in base:
         raise ValueError("unexpected template token inside base")
     common_direct = [(group, "DIRECT") for group in ("apple", "zoom", "mainland", "hk-services")]
+    # Outside Hong Kong these domains rely on FINAL,PROXY. A direct rule for
+    # even one subdomain would defeat that fallback.
+    for group, _ in common_direct:
+        for rule in groups[group]:
+            if not rule.startswith("DOMAIN"):
+                continue
+            host = rule.split(",")[1]
+            for ai_rule in groups["international-ai"]:
+                if domain_matches(ai_rule, host) or domain_matches(rule, ai_rule.split(",")[1]):
+                    raise ValueError(f"Conflicting mainland routes: {group} {rule} and {ai_rule}")
     orders = {
-        "default": [("protected", "PROXY"), ("international-ai", "PROXY")] + common_direct,
+        "default": [("protected", "PROXY")] + common_direct,
         "hk": [("protected", "PROXY"), ("international-ai", "DIRECT")] + common_direct
               + [("hk-personal", "DIRECT"), ("media", "DIRECT")],
     }
@@ -178,13 +188,13 @@ def build(snapshot, policy, base):
     mismatch = referenced.symmetric_difference(groups)
     if mismatch:
         raise ValueError("Generated groups and profile references disagree: " + ", ".join(sorted(mismatch)))
-    files = {"base.conf": "# Release " + TOKEN + "\n" + base}
+    files = {}
     for name, rules in groups.items():
         if name != "protected":
             files[name + ".list"] = license_comments(snapshot, name) + "\n".join(sorted(rules)) + "\n"
     direct, protected, layout = [], [], {}
     for profile, order in orders.items():
-        lines = ["#!name=Shadowrocket " + profile, "#!desc=Release " + TOKEN, "[Rule]"]
+        lines = []
         for name, action in order:
             footprint = [f"{profile}\t{name}\t{r}" for r in sorted(groups[name])]
             (direct if action == "DIRECT" else protected).extend(footprint)
@@ -199,7 +209,20 @@ def build(snapshot, policy, base):
         lines += ["# OpenAI and Anthropic domain records (v2fly): " + snapshot["geo-" + service]["url"]
                   for service in ("openai", "anthropic")]
         lines += ["# " + line for line in snapshot["license-v2fly"]["text"].splitlines()]
-        files[profile + ".module"] = "\n".join(lines) + "\n"
+        rules_text = "\n".join(lines) + "\n"
+        if profile == "default":
+            # Keep the legacy module functional for clients still using an older base.
+            header = ["#!name=Default (legacy)", "#!desc=After refreshing base.conf, disable this module."]
+            marker = "[Rule]\n"
+            if base.count(marker) != 1:
+                raise ValueError("Expected one base rule section")
+            files["base.conf"] = "# Release " + TOKEN + "\n" + base.replace(marker, marker + rules_text)
+        else:
+            # Common rules here also support clients that refresh HK before the base.
+            header = ["#!name=Hong Kong (HK only)", "#!desc=Turn on in Hong Kong and off when you leave.",
+                      "# Listed AI, messaging, and media hosts connect directly in Hong Kong.",
+                      "# Protected sign-in and verification hosts still use the proxy."]
+        files[profile + ".module"] = "\n".join(header + ["# Release " + TOKEN, "[Rule]"]) + "\n" + rules_text
         layout[profile] = order
     # Module order includes inline data, but data changes have their own footprint checks.
     layout_sha = fingerprint(canonical({"base": base, "order": layout, "origin": policy["public_origin"],
@@ -218,7 +241,7 @@ def build(snapshot, policy, base):
     }
     return files, manifest
 
-def route(files, profile, target):
+def route(files, profile, target, *additional_profiles):
     """Evaluate only the grammar emitted here, using the actual generated module and list bytes."""
     try:
         ip = ipaddress.ip_address(target)
@@ -230,7 +253,14 @@ def route(files, profile, target):
         if kind == "DOMAIN-SUFFIX": return ip is None and (target == value or target.endswith("." + value))
         if kind in ("IP-CIDR", "IP-CIDR6"): return ip is not None and ip in ipaddress.ip_network(value)
         raise ValueError(rule)
-    lines = files[profile + ".module"].partition("[Rule]")[2].splitlines() if profile != "none" else []
+    lines = []
+    for name in (profile, *additional_profiles):
+        if name != "none":
+            lines.extend(files[name + ".module"].partition("[Rule]")[2].splitlines())
+    base_rules = files["base.conf"].partition("[Rule]")[2].strip().splitlines()
+    if not base_rules or base_rules[-1] != "FINAL,PROXY,force-remote-dns":
+        raise ValueError("unexpected base final route")
+    lines.extend(base_rules[:-1])
     for line in lines:
         if not line or line.startswith(("#", "[")):
             continue
@@ -241,9 +271,6 @@ def route(files, profile, target):
                 return action
         elif matches(line):
             return action
-    final = files["base.conf"].partition("[Rule]")[2].strip()
-    if final != "FINAL,PROXY,force-remote-dns":
-        raise ValueError("unexpected base final route")
     return "PROXY"
 
 def verify(files, manifest):
@@ -254,12 +281,13 @@ def verify(files, manifest):
         if not line or line.startswith("#"):
             continue
         target, cn, hk = line.split()
-        for profile, expected in (("default", cn), ("hk", hk), ("none", "PROXY")):
-            actual = route(files, profile, target)
+        for profiles, expected in ((("default",), cn), (("hk",), hk), (("default", "hk"), hk),
+                                   (("hk", "default"), hk), (("none",), cn)):
+            actual = route(files, profiles[0], target, *profiles[1:])
             if actual != expected:
-                raise ValueError(f"{profile}: {target}: expected {expected}, got {actual}")
-    for name in ("default", "hk"):
-        records = [l for l in files[name + ".module"].splitlines() if l.startswith("RULE-SET,")]
+                raise ValueError(f"{profiles}: {target}: expected {expected}, got {actual}")
+    for name in ("base.conf", "default.module", "hk.module"):
+        records = [l for l in files[name].splitlines() if l.startswith("RULE-SET,")]
         for row in records:
             if not re.fullmatch("RULE-SET," + re.escape(read_json(HERE / "policy.json")["public_origin"]) + "/r/" + manifest["release_id"]
                                 + r"/[a-z][a-z0-9-]*\.list,(PROXY|DIRECT)", row):

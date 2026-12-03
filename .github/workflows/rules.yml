@@ -53,7 +53,7 @@ jobs:
             options=()
             if [ "$MODE" = rollback ]; then options+=(--rollback); fi
             [[ "$RID" =~ ^[0-9a-f]{64}$ ]]
-            python3 qa/check_release.py "$pub/r/$RID"
+            python3 qa/check_release.py "${options[@]}" "$pub/r/$RID"
             python3 rules/publish.py "$pub" --approve "$RID" "${options[@]}" --expected "$PREVIOUS" --outputs "$GITHUB_OUTPUT"
           else
             flags=()
@@ -83,6 +83,6 @@ jobs:
           existing=$(gh issue list --state open --search "$CANDIDATE in:title" --json title --jq '.[].title')
           if ! grep -Fxq "$title" <<< "$existing"; then
             base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/release/r/$CANDIDATE"
-            printf '%s\n' "@lenalenas Please test the three preview URLs before promotion." "$base/base.conf" "$base/default.module" "$base/hk.module" "Current v1 ID: $CURRENT" "Candidate ID: $CANDIDATE" > "$RUNNER_TEMP/review.txt"
+            printf '%s\n' "@lenalenas Please test the base configuration and Hong Kong module before promotion." "$base/base.conf" "$base/hk.module" "Current v1 ID: $CURRENT" "Candidate ID: $CANDIDATE" > "$RUNNER_TEMP/review.txt"
             gh issue create --title "$title" --body-file "$RUNNER_TEMP/review.txt"
           fi

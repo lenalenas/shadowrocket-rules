@@ -1,11 +1,12 @@
 """Offline checks, including regressions the source parser and route fixtures must catch."""
 import copy
 import json
+from io import BytesIO
 import unittest
 from unittest.mock import patch
 
 import build
-from sources import collect, parse
+from sources import collect, download, parse
 
 class BuildTests(unittest.TestCase):
     @classmethod
@@ -21,8 +22,18 @@ class BuildTests(unittest.TestCase):
         for key, version in (("zoom-ip4", "4"), ("zoom-ip6", "6"), ("voice", "voice")):
             rule = self.snapshot[key]["rules"][0]
             address = rule.split(",")[1].split("/")[0]
-            for profile in ("default", "hk"):
+            for profile in ("none", "default", "hk"):
                 self.assertEqual(build.route(files, profile, address), "PROXY" if version == "voice" else "DIRECT")
+
+    def test_modules_still_work_if_they_refresh_before_the_base(self):
+        files, _ = build.build(self.snapshot, self.policy, self.base)
+        # Earlier subscribers have a base with only FINAL until their next refresh.
+        files["base.conf"] = self.base
+        for row in (build.HERE / "fixtures.tsv").read_text().splitlines():
+            if row and not row.startswith("#"):
+                host, mainland, hk = row.split()
+                self.assertEqual(build.route(files, "default", host), mainland, host)
+                self.assertEqual(build.route(files, "hk", host), hk, host)
 
     def test_protected_services_win_over_conflicting_direct_rules(self):
         policy = copy.deepcopy(self.policy)
@@ -34,10 +45,18 @@ class BuildTests(unittest.TestCase):
                    "hcaptcha.com", "funcaptcha.com", "js.stripe.com"]
         policy["local"]["apple"]["exact"].extend(targets)
         files, _ = build.build(self.snapshot, policy, self.base)
-        for profile in ("default", "hk"):
+        for profile in ("none", "default", "hk"):
             for target in targets:
                 with self.subTest(profile=profile, target=target):
                     self.assertEqual(build.route(files, profile, target), "PROXY")
+
+    def test_common_direct_rule_cannot_override_ai_proxy_fallback(self):
+        for kind, host in (("exact", "gemini.google.com"), ("suffix", "cohere.ai")):
+            with self.subTest(host=host):
+                policy = copy.deepcopy(self.policy)
+                policy["local"]["apple"][kind].append(host)
+                with self.assertRaisesRegex(ValueError, "Conflicting mainland routes"):
+                    build.build(self.snapshot, policy, self.base)
 
     def test_remote_html_unknown_matcher_and_empty_abort(self):
         for payload, kind in [(b"<!DOCTYPE html>", "rules"), (b"URL-REGEX,.*", "rules"),
@@ -87,7 +106,7 @@ class BuildTests(unittest.TestCase):
         for report in manifest["mainland_sources"].values():
             self.assertEqual(report["source_rows"], report["duplicate_rows"] + report["included_unique"]
                              + len(report["deferred"]))
-        self.assertEqual(build.route(files, "none", "img.new-retail.example"), "PROXY")
+        self.assertEqual(build.route(files, "none", "img.new-retail.example"), "DIRECT")
 
     def test_mainland_parser_accounts_for_every_row(self):
         data = """DOMAIN,one.example
@@ -126,7 +145,7 @@ IP-CIDR,8.8.8.8/32
         for name in list(files):
             if name.endswith(".list"):
                 files[name] = ""
-        for profile in ("default", "hk"):
+        for profile in ("none", "default", "hk"):
             self.assertEqual(build.route(files, profile, "humb.apple.com"), "PROXY")
             self.assertEqual(build.route(files, profile, "accounts.youtube.com"), "PROXY")
             self.assertEqual(build.route(files, profile, "www.openrice.com"), "PROXY")
@@ -166,6 +185,19 @@ IP-CIDR,8.8.8.8/32
         with patch("sources.download", side_effect=OSError("upstream unavailable")):
             with self.assertRaisesRegex(OSError, "upstream unavailable"):
                 collect()
+
+    def test_transient_download_timeout(self):
+        with patch("sources.urlopen", side_effect=[TimeoutError(), BytesIO(b"list")]) as fetch:
+            self.assertEqual(download("https://example.org/rules"), b"list")
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_persistent_timeout_identifies_source(self):
+        url = "https://example.org/rules"
+        with patch("sources.urlopen", side_effect=TimeoutError("read timed out")) as fetch:
+            with self.assertRaises(OSError) as error:
+                download(url)
+            self.assertIn(url, str(error.exception))
+            self.assertEqual(fetch.call_count, 2)
 
     def test_corrupt_digest_is_rejected(self):
         files, manifest = build.build(self.snapshot, self.policy, self.base)

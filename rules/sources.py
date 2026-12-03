@@ -4,6 +4,7 @@ from hashlib import sha256
 import ipaddress
 import json
 import re
+from urllib.error import URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -39,8 +40,16 @@ INCLUDE = re.compile(r"[a-z0-9_!.-]{1,80}")
 
 def download(url):
     request = Request(url, headers={"User-Agent": "sr-policy/1", "Accept-Encoding": "identity"})
-    with urlopen(request, timeout=25) as response:
-        raw = response.read(4 * 1024 * 1024 + 1)
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=25) as response:
+                raw = response.read(4 * 1024 * 1024 + 1)
+            break
+        except (TimeoutError, URLError) as exc:
+            reason = getattr(exc, "reason", exc)
+            if attempt == 0 and isinstance(reason, TimeoutError):
+                continue
+            raise OSError(f"Download failed for {url}: {exc}") from exc
     if not raw or len(raw) > 4 * 1024 * 1024:
         raise ValueError(f"empty or oversized response from {url}")
     return raw
