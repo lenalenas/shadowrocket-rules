@@ -1,32 +1,39 @@
 # Shadowrocket rules
 
-These profiles let you keep one saved proxy node and switch routing rules when you travel between mainland China and Hong Kong. Both profiles send OpenAI, Claude, and their listed sign-in and identity-verification services through the proxy. The Hong Kong profile allows more services to connect directly.
-
-## Install on iPhone
-
-**Preview as of December 3, 2026.** The first stable release awaits device testing. The [preview issue](https://github.com/lenalenas/shadowrocket-rules/issues/3) links all three files for the same build. You need Shadowrocket and a working proxy node.
-
-1. Keep a copy of your working configuration. Under **Config**, add the preview URL ending in `base.conf` and select **Use Config**. Under **Modules**, add the URLs ending in `default.module` and `hk.module`.
-2. Set **Global Routing** to **Config** and select your saved node. Enable just the module for your location. Disable any previous routing module, compile the configuration, and check that all referenced lists downloaded.
-3. Make a fresh connection and check its route in the log. For example, Google sign-in should use the proxy in both profiles, while Gemini should connect directly in the Hong Kong profile. If a download or a route check fails, switch back to your saved configuration. Downloads from mainland China still need on-device verification.
+Use one saved proxy node with two routing profiles. Choose the mainland China or Hong Kong module manually when you change regions. Both protect OpenAI, Claude, and their listed sign-in and verification hosts.
 
 ## Routing order
 
-Enable one module at a time. Each module applies the first matching rule. The [generator](rules/build.py) sets the order shown below. The [base configuration](rules/base.conf) sends unmatched traffic through the saved proxy node.
+**Proxy** sends a connection through your selected node. **Direct** uses your current Wi-Fi or cellular connection. Shadowrocket applies the first matching rule to each destination. Signing in and playing a video in the same app can take different routes.
 
-| First matching group, in order | Mainland module | Hong Kong module |
+| Destination | Mainland China | Hong Kong |
 | --- | --- | --- |
-| Protected services, including OpenAI, Claude, login and identity verification | PROXY | PROXY |
-| Other selected international AI services | PROXY | DIRECT |
-| Selected Apple, Zoom, mainland China and Hong Kong services | DIRECT | DIRECT |
-| Additional Hong Kong services and media selected for the Hong Kong module | Fall through | DIRECT |
-| All remaining traffic | PROXY | PROXY |
+| OpenAI and Claude, including their listed API and voice endpoints | Proxy | Proxy |
+| Listed sign-in, verification, and payment hosts, including Google Accounts, Apple sign-in, Persona, and Stripe | Proxy | Proxy |
+| Other listed AI services, including Gemini and Perplexity | Proxy | Direct |
+| Listed Apple services, Zoom Meetings, mainland services such as Taobao, and Hong Kong services such as gov.hk | Direct | Direct |
+| Additional services selected for Hong Kong, including WhatsApp and LINE, and media hosts such as YouTube’s video CDN | Proxy | Direct |
+| Any destination that matches no rule | Proxy | Proxy |
 
-For example, `api.anthropic.com`, Google OAuth, Apple sign-in, and listed Persona hosts take precedence over direct rules. In Hong Kong, selected YouTube media hosts can connect directly while the listed account hosts still use the proxy. Routing follows the destination host or IP, so two requests from one app can take different routes. A domain rule also applies to other apps contacting that host. See the [tested examples](rules/fixtures.tsv).
+The profiles match domains and IP ranges. For example, in Hong Kong, Google sign-in still uses the proxy even when the Gemini product host connects directly. See the [domain policy](rules/policy.json), [tested examples](rules/fixtures.tsv), and [DNS settings](rules/base.conf).
 
-DIRECT uses the device’s current network. PROXY uses the selected node. Direct domains use system DNS. The base configuration sends its encrypted DNS queries through the proxy and defaults unmatched connections to remote DNS. See [base.conf](rules/base.conf).
+<a id="first-publication"></a>
 
-The modules carry their protected rules inline so these take precedence even when the phone has no cached lists. Regional exceptions and approved upstream domains are in [policy.json](rules/policy.json).
+## Install on iPhone
+
+**Preview, December 3, 2026.** The first stable release is pending iPhone testing. Keep your working configuration and use a saved proxy node. Copy the three links from the same preview into Shadowrocket.
+
+| File | Where to add it | When to enable it |
+| --- | --- | --- |
+| [base.conf](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/base.conf) | Config | Select **Use Config** in both regions. |
+| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/default.module) | Modules | Mainland China only. |
+| [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/hk.module) | Modules | Hong Kong only. |
+
+Set **Global Routing** to **Config**. Disable your previous routing module, enable one regional module, and compile the configuration. Check that all referenced lists downloaded. Open a fresh connection and compare its log entry with the table above. If a check fails, switch back to the configuration you saved. Download availability on mainland networks still needs local testing. [Preview details](https://github.com/lenalenas/shadowrocket-rules/issues/3)
+
+<a id="daily-updates"></a>
+
+The preview links above stay on the version you test. Once the first stable version is published, use the three subscription URLs under `release/v1/` for ongoing updates. Each module references the lists built for its own version. [Release files](https://github.com/lenalenas/shadowrocket-rules/tree/release)
 
 ## Third-party sources
 
@@ -50,33 +57,3 @@ The vendor feeds have no license text in the bundled snapshot. The [GitHub Actio
 The earlier configuration subscribed to ma-wenqian’s Claude list and proxyBug’s Zoom domains, both credited above. It also used DDcat2025’s [OpenAI Precise](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Precise.list) and [OpenAI Voice](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Voice.list), and blackmatrix7’s [Tencent](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Tencent/Tencent_Domain.list) and [Alibaba](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Alibaba/Alibaba_Domain.list) lists. The current build gets Voice networks directly from OpenAI and selected service domains from the inputs above.
 
 Johnshall’s [lazy.conf](https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/lazy.conf) and DuskWander87’s [regional configuration](https://github.com/DuskWander87/shadowrocket-config/blob/271b9fe31248/shadowrocket.conf) served as comparison profiles. LingJingMaster’s [AI and regional lists](https://github.com/LingJingMaster/Shadowrocket-Rules) helped identify services for review. The build assigns routing actions locally. Each linked work retains its own terms. This repository currently specifies no separate license for its original scripts or policy.
-
-## Reproduce a build
-
-From the repository root, run the following with Python 3. The first command runs the tests. The second builds the bundled snapshot and writes the three entry files, their seven lists, and a manifest to a new or empty directory. Add `--online` to check current upstream data.
-
-```sh
-python3 -m unittest discover -s rules
-python3 rules/build.py --output ./build
-```
-
-## First publication
-
-These steps are for the repository maintainer. Subscribers can use the stable URLs below once the first preview has been approved.
-
-1. Open **Actions → Shadowrocket rules → Run workflow** on the default branch. Select **seed** to build the bundled, checked inputs. A successful run opens an issue with three preview URLs.
-2. On iPhone, keep the working configuration. Import the preview conf in Config and the two preview modules in Modules. Enable one regional module at a time, compile and confirm all rule sets download. Confirm protected logins use PROXY in both profiles and the intended local services use DIRECT.
-3. Once the preview passes, run the workflow again with **approve**. Copy the full candidate ID and the current v1 ID from the issue. Use **none** as the current ID for the first publication. Approval promotes the exact preview files and never rebuilds them. Close the review issue after promotion.
-4. Use these stable URLs for daily updates:
-
-```text
-https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/base.conf
-https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/default.module
-https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.module
-```
-
-## Daily updates
-
-The scheduled job checks upstream at 20:00 UTC (04:00 Taipei). GitHub schedules may run late. Download, validation and test failures stop publication. Unchanged output leaves the branch alone. Comment-only changes can advance v1 automatically. Changes to the international AI list require review because Hong Kong routes that list DIRECT. Other routing changes and missing approved domains leave v1 in place and trigger a review issue. The release branch retains the versioned rules used by older modules. To return to a tested version, run **rollback** with its ID and the current live ID. The withdrawn release requires explicit approval before it can become live again.
-
-Enable Actions and Issues in the repository. The workflow requests contents and issues write permissions. The repository does not need Pages, a PAT or SSH keys. In account notification settings, enable email for failed Actions runs and mentions for review issues. A missed schedule has no failed run to notify you about. See [GitHub scheduling](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) and [GitHub Actions notifications](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs).
