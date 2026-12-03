@@ -24,6 +24,21 @@ class BuildTests(unittest.TestCase):
             for profile in ("default", "hk"):
                 self.assertEqual(build.route(files, profile, address), "PROXY" if version == "voice" else "DIRECT")
 
+    def test_protected_services_win_over_conflicting_direct_rules(self):
+        policy = copy.deepcopy(self.policy)
+        targets = ["api.openai.com", "openai.qualtrics.com", "ant.dev", "api.anthropic.com",
+                   "accounts.google.com", "oauth2.googleapis.com", "appleid.apple.com",
+                   "inquiry.withpersona.com", "sdk.withpersona.com", "cdn.withpersona.com",
+                   "webrtc-stun.withpersona.com", "age.yoti.com", "auth0.com", "workos.com",
+                   "challenges.cloudflare.com", "recaptchaenterprise.googleapis.com",
+                   "hcaptcha.com", "funcaptcha.com", "js.stripe.com"]
+        policy["local"]["apple"]["exact"] += " " + " ".join(targets)
+        files, _ = build.build(self.snapshot, policy, self.base)
+        for profile in ("default", "hk"):
+            for target in targets:
+                with self.subTest(profile=profile, target=target):
+                    self.assertEqual(build.route(files, profile, target), "PROXY")
+
     def test_remote_html_unknown_matcher_and_empty_abort(self):
         for payload, kind in [(b"<!DOCTYPE html>", "rules"), (b"URL-REGEX,.*", "rules"),
                               (b"@@@", "geo"), (b'{"prefixes":[]}', "voice"),

@@ -94,6 +94,7 @@ def groups_from(snapshot, policy):
         rules = {group_rule("DOMAIN", host) for host in spec["exact"].split()}
         rules.update(group_rule("DOMAIN-SUFFIX", domain) for domain in spec["suffix"].split())
         groups[name] = rules
+    groups["protected"].update(geo_inputs(snapshot, ["openai", "anthropic"]))
     groups["protected"].update(snapshot["claude"]["rules"])
     groups["protected"].update(snapshot["voice"]["rules"])
     # If either the official feed or the maintained conversion is stale, hold the build.
@@ -190,6 +191,9 @@ def build(snapshot, policy, base):
                 lines.append(f"RULE-SET,{url},{action}")
         lines += ["# Claude community rules (ma-wenqian): " + snapshot["claude"]["url"]]
         lines += ["# " + line for line in snapshot["license-claude"]["text"].splitlines()]
+        lines += ["# OpenAI and Anthropic domain records (v2fly): " + snapshot["geo-" + service]["url"]
+                  for service in ("openai", "anthropic")]
+        lines += ["# " + line for line in snapshot["license-v2fly"]["text"].splitlines()]
         files[profile + ".module"] = "\n".join(lines) + "\n"
         layout[profile] = order
     # Module order includes inline data, but data changes have their own footprint checks.

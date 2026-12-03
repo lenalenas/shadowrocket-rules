@@ -162,7 +162,7 @@ def collect():
     with ThreadPoolExecutor(6) as pool:
         revisions = dict(pool.map(resolve, REPOS.items()))
         specs = dict(FILES)
-        for name in MEDIA + HK_DAILY + CN_GROUPS + ["category-ai-!cn"]:
+        for name in MEDIA + HK_DAILY + CN_GROUPS + ["category-ai-!cn", "openai", "anthropic"]:
             specs["geo-" + name] = ("v2fly", "data/" + name, "geo")
         for name, (url, fmt) in FEEDS.items():
             specs[name] = (None, url, fmt)
