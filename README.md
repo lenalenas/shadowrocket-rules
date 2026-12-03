@@ -57,8 +57,16 @@ The build combines community rule lists and vendor network data with this projec
 
 The vendor feeds have no license text in the bundled snapshot. The [GitHub Actions workflow](.github/workflows/rules.yml) uses [actions/checkout](https://github.com/actions/checkout/tree/v4) to fetch this repository. The Python scripts run with the standard library.
 
-### Earlier lists and design references
+### Lists replaced in the current build
 
-The earlier configuration subscribed to ma-wenqian’s Claude list and proxyBug’s Zoom domains, both credited above. It also used DDcat2025’s [OpenAI Precise](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Precise.list) and [OpenAI Voice](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Voice.list), and blackmatrix7’s [Tencent](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Tencent/Tencent_Domain.list) and [Alibaba](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Alibaba/Alibaba_Domain.list) lists. The current build gets Voice networks directly from OpenAI and selected service domains from the inputs above.
+Two subscriptions carried over: ma-wenqian’s Claude list and proxyBug’s Zoom domains. Both appear in the current source table above. Four other subscriptions changed:
+
+| Previously subscribed list | What supplies those rules today |
+| --- | --- |
+| DDcat2025’s [OpenAI Precise](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Precise.list) | Project-maintained hosts and v2fly’s OpenAI domain list |
+| DDcat2025’s [OpenAI Voice](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Voice.list) | OpenAI’s own Voice IP feed |
+| blackmatrix7’s [Tencent](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Tencent/Tencent_Domain.list) and [Alibaba](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Alibaba/Alibaba_Domain.list) | The combined mainland list draws on ACL4SSR, DuskWander87, selected v2fly records, and local entries. Dedicated Tencent Meeting hosts also come from Tencent’s feed. |
+
+### Profiles consulted during design
 
 Johnshall’s [lazy.conf](https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/lazy.conf) and DuskWander87’s [regional configuration](https://github.com/DuskWander87/shadowrocket-config/blob/271b9fe31248/shadowrocket.conf) served as comparison profiles. LingJingMaster’s [AI and regional lists](https://github.com/LingJingMaster/Shadowrocket-Rules) helped identify services for review. The build assigns routing actions locally. Each linked work retains its own terms. This repository currently specifies no separate license for its original scripts or policy.
