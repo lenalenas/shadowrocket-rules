@@ -188,19 +188,19 @@ def build(snapshot, policy, base):
     mismatch = referenced.symmetric_difference(groups)
     if mismatch:
         raise ValueError("Generated groups and profile references disagree: " + ", ".join(sorted(mismatch)))
-    files = {"base.conf": "# 共用配置｜大陆和香港都选用 base.conf\n# Release " + TOKEN + "\n" + base}
+    files = {"base.conf": "# Use base.conf in both mainland China and Hong Kong.\n# Release " + TOKEN + "\n" + base}
     for name, rules in groups.items():
         if name != "protected":
             files[name + ".list"] = license_comments(snapshot, name) + "\n".join(sorted(rules)) + "\n"
     direct, protected, layout = [], [], {}
     for profile, order in orders.items():
         if profile == "default":
-            lines = ["#!name=日常分流 · 常开", "#!desc=大陆和香港都开。到香港时，再打开「香港直连」。",
-                     "# OpenAI、Claude 和已收录的登录、验证请求走代理。未匹配的连接也走代理。"]
+            lines = ["#!name=Default (keep on)", "#!desc=Keep on in both regions. In Hong Kong, also enable the Hong Kong module.",
+                     "# OpenAI, Claude, and listed sign-in and verification hosts use the proxy. Unmatched traffic also uses the proxy."]
         else:
-            lines = ["#!name=香港直连 · 仅在香港开", "#!desc=到香港打开，离开香港关闭。「日常分流」一直开着。",
-                     "# 香港额外直连已收录的 Gemini、通讯和影音服务；登录和身份验证仍按保护规则走代理。"]
-        lines.extend(["# 两份模块更新到同一版本后，上下顺序均可。", "# Release " + TOKEN, "[Rule]"])
+            lines = ["#!name=Hong Kong (HK only)", "#!desc=Turn on in Hong Kong and off when you leave. Keep the default module on.",
+                     "# Listed Gemini, messaging, and media hosts connect directly. Protected sign-in and verification hosts still use the proxy."]
+        lines.extend(["# Use matching versions of both modules. Either order works.", "# Release " + TOKEN, "[Rule]"])
         for name, action in order:
             footprint = [f"{profile}\t{name}\t{r}" for r in sorted(groups[name])]
             (direct if action == "DIRECT" else protected).extend(footprint)
