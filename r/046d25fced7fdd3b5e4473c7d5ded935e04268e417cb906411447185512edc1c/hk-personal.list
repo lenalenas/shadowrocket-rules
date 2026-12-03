@@ -1,0 +1,139 @@
+# Selected service records from https://github.com/v2fly/domain-list-community; filtered and converted.
+# MIT License
+# 
+# Copyright (c) 2018-2019 V2Ray
+# 
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+# 
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+DOMAIN,bing.com
+DOMAIN,calendar.google.com
+DOMAIN,contacts.google.com
+DOMAIN,discord-attachments-uploads-prd.storage.googleapis.com
+DOMAIN,docs.google.com
+DOMAIN,docs.googleapis.com
+DOMAIN,drive.google.com
+DOMAIN,drive.googleapis.com
+DOMAIN,drive.usercontent.google.com
+DOMAIN,driveactivity.googleapis.com
+DOMAIN,drivefrontend-pa.googleapis.com
+DOMAIN,encrypted-tbn0.gstatic.com
+DOMAIN,forms.google.com
+DOMAIN,geo0.ggpht.com
+DOMAIN,geo1.ggpht.com
+DOMAIN,geo2.ggpht.com
+DOMAIN,geo3.ggpht.com
+DOMAIN,gmail.com
+DOMAIN,gmail.googleapis.com
+DOMAIN,google.com
+DOMAIN,google.com.hk
+DOMAIN,http-inputs-notion.splunkcloud.com
+DOMAIN,images.google.com
+DOMAIN,imap.gmail.com
+DOMAIN,imap.googlemail.com
+DOMAIN,keep.google.com
+DOMAIN,keyhole-pa.googleapis.com
+DOMAIN,khm.google.com
+DOMAIN,khm.googleapis.com
+DOMAIN,khm0.google.com
+DOMAIN,khm0.googleapis.com
+DOMAIN,khm1.google.com
+DOMAIN,khm1.googleapis.com
+DOMAIN,khmdb0.google.com
+DOMAIN,khmdb0.googleapis.com
+DOMAIN,khmdb1.google.com
+DOMAIN,khmdb1.googleapis.com
+DOMAIN,khms0.google.com
+DOMAIN,khms0.googleapis.com
+DOMAIN,khms1.google.com
+DOMAIN,khms1.googleapis.com
+DOMAIN,khms2.google.com
+DOMAIN,khms2.googleapis.com
+DOMAIN,khms3.google.com
+DOMAIN,khms3.googleapis.com
+DOMAIN,mail-attachment.googleusercontent.com
+DOMAIN,mail.google.com
+DOMAIN,maps.app.goo.gl
+DOMAIN,maps.google.com
+DOMAIN,maps.google.com.hk
+DOMAIN,maps.googleapis.com
+DOMAIN,maps.gstatic.com
+DOMAIN,mapsresources-pa.googleapis.com
+DOMAIN,news.google.com
+DOMAIN,photos.google.com
+DOMAIN,places.googleapis.com
+DOMAIN,pop.gmail.com
+DOMAIN,routes.googleapis.com
+DOMAIN,sheets.google.com
+DOMAIN,sheets.googleapis.com
+DOMAIN,slides.google.com
+DOMAIN,slides.googleapis.com
+DOMAIN,smtp.gmail.com
+DOMAIN,smtp.googlemail.com
+DOMAIN,streetviewpixels-pa.googleapis.com
+DOMAIN,suggestqueries.google.com
+DOMAIN,tasks.google.com
+DOMAIN,tile.googleapis.com
+DOMAIN,translate.google.com
+DOMAIN,translate.google.com.hk
+DOMAIN,translate.googleapis.com
+DOMAIN,trends.google.com
+DOMAIN,www.bing.com
+DOMAIN,www.gmail.com
+DOMAIN,www.google.com
+DOMAIN,www.google.com.hk
+DOMAIN,www.googlemail.com
+DOMAIN-SUFFIX,bingstatic.com
+DOMAIN-SUFFIX,c.docs.google.com
+DOMAIN-SUFFIX,cdn-telegram.org
+DOMAIN-SUFFIX,ddg.co
+DOMAIN-SUFFIX,ddg.gg
+DOMAIN-SUFFIX,dis.gd
+DOMAIN-SUFFIX,discord.com
+DOMAIN-SUFFIX,discord.gg
+DOMAIN-SUFFIX,discord.media
+DOMAIN-SUFFIX,discordapp.com
+DOMAIN-SUFFIX,discordapp.net
+DOMAIN-SUFFIX,duckduckgo.com
+DOMAIN-SUFFIX,duckduckgo.org
+DOMAIN-SUFFIX,gcld-line.com
+DOMAIN-SUFFIX,lin.ee
+DOMAIN-SUFFIX,line-apps.com
+DOMAIN-SUFFIX,line-cdn.net
+DOMAIN-SUFFIX,line-scdn.net
+DOMAIN-SUFFIX,line.me
+DOMAIN-SUFFIX,line.naver.jp
+DOMAIN-SUFFIX,notion-static.com
+DOMAIN-SUFFIX,notion.com
+DOMAIN-SUFFIX,notion.so
+DOMAIN-SUFFIX,signal.art
+DOMAIN-SUFFIX,signal.group
+DOMAIN-SUFFIX,signal.link
+DOMAIN-SUFFIX,signal.me
+DOMAIN-SUFFIX,signal.org
+DOMAIN-SUFFIX,signal.tube
+DOMAIN-SUFFIX,t.me
+DOMAIN-SUFFIX,tdesktop.com
+DOMAIN-SUFFIX,telegra.ph
+DOMAIN-SUFFIX,telegram-cdn.org
+DOMAIN-SUFFIX,telegram.me
+DOMAIN-SUFFIX,telegram.org
+DOMAIN-SUFFIX,telesco.pe
+DOMAIN-SUFFIX,wa.me
+DOMAIN-SUFFIX,whatsapp.com
+DOMAIN-SUFFIX,whatsapp.net
+DOMAIN-SUFFIX,whispersystems.org
