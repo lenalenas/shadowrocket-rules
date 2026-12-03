@@ -22,13 +22,13 @@ The last column credits external lists used alongside custom rules. “Custom”
 
 ## Use in Shadowrocket
 
-**Preview.** These links are pinned to one version. Keep your working configuration until you have tested the preview. Downloads from mainland networks still need local verification.
+Copy these subscription URLs into Shadowrocket. They stay the same when the rules update.
 
 | File | Where to add it | When to enable it |
 | --- | --- | --- |
-| [base.conf](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/base.conf) | Config | Select **Use Config** in both regions. |
-| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/default.module) | Modules | Mainland China only. |
-| [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/772b36529949ac32c3f6d65af525b89754792f2ac6374150dd0ce7764d1129c6/hk.module) | Modules | Hong Kong only. |
+| [base.conf](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/base.conf) | Config | Select **Use Config** in both regions. |
+| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/default.module) | Modules | Mainland China only. |
+| [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.module) | Modules | Hong Kong only. |
 
 Set **Global Routing** to **Config**, enable only the module for your location, and compile. Check that all lists downloaded and that a fresh connection takes the route shown above.
 
