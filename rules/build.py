@@ -188,7 +188,7 @@ def build(snapshot, policy, base):
             else:
                 url = f"{policy['public_origin']}/r/{TOKEN}/{name}.list"
                 lines.append(f"RULE-SET,{url},{action}")
-        lines += ["# Anthropic source attribution: " + snapshot["claude"]["url"]]
+        lines += ["# Claude community rules (ma-wenqian): " + snapshot["claude"]["url"]]
         lines += ["# " + line for line in snapshot["license-claude"]["text"].splitlines()]
         files[profile + ".module"] = "\n".join(lines) + "\n"
         layout[profile] = order
