@@ -1,11 +1,12 @@
 """Offline checks, including regressions the source parser and route fixtures must catch."""
 import copy
 import json
+from io import BytesIO
 import unittest
 from unittest.mock import patch
 
 import build
-from sources import collect, parse
+from sources import collect, download, parse
 
 class BuildTests(unittest.TestCase):
     @classmethod
@@ -174,6 +175,19 @@ IP-CIDR,8.8.8.8/32
         with patch("sources.download", side_effect=OSError("upstream unavailable")):
             with self.assertRaisesRegex(OSError, "upstream unavailable"):
                 collect()
+
+    def test_transient_download_timeout(self):
+        with patch("sources.urlopen", side_effect=[TimeoutError(), BytesIO(b"list")]) as fetch:
+            self.assertEqual(download("https://example.org/rules"), b"list")
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_persistent_timeout_identifies_source(self):
+        url = "https://example.org/rules"
+        with patch("sources.urlopen", side_effect=TimeoutError("read timed out")) as fetch:
+            with self.assertRaises(OSError) as error:
+                download(url)
+            self.assertIn(url, str(error.exception))
+            self.assertEqual(fetch.call_count, 2)
 
     def test_corrupt_digest_is_rejected(self):
         files, manifest = build.build(self.snapshot, self.policy, self.base)
