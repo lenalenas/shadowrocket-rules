@@ -188,19 +188,13 @@ def build(snapshot, policy, base):
     mismatch = referenced.symmetric_difference(groups)
     if mismatch:
         raise ValueError("Generated groups and profile references disagree: " + ", ".join(sorted(mismatch)))
-    files = {"base.conf": "# Use base.conf in both mainland China and Hong Kong.\n# Release " + TOKEN + "\n" + base}
+    files = {}
     for name, rules in groups.items():
         if name != "protected":
             files[name + ".list"] = license_comments(snapshot, name) + "\n".join(sorted(rules)) + "\n"
     direct, protected, layout = [], [], {}
     for profile, order in orders.items():
-        if profile == "default":
-            lines = ["#!name=Default (keep on)", "#!desc=Keep on in both regions. In Hong Kong, also enable the Hong Kong module.",
-                     "# OpenAI, Claude, and listed sign-in and verification hosts use the proxy. Unmatched traffic also uses the proxy."]
-        else:
-            lines = ["#!name=Hong Kong (HK only)", "#!desc=Turn on in Hong Kong and off when you leave. Keep the default module on.",
-                     "# Listed Gemini, messaging, and media hosts connect directly. Protected sign-in and verification hosts still use the proxy."]
-        lines.extend(["# Use matching versions of both modules. Either order works.", "# Release " + TOKEN, "[Rule]"])
+        lines = []
         for name, action in order:
             footprint = [f"{profile}\t{name}\t{r}" for r in sorted(groups[name])]
             (direct if action == "DIRECT" else protected).extend(footprint)
@@ -215,7 +209,20 @@ def build(snapshot, policy, base):
         lines += ["# OpenAI and Anthropic domain records (v2fly): " + snapshot["geo-" + service]["url"]
                   for service in ("openai", "anthropic")]
         lines += ["# " + line for line in snapshot["license-v2fly"]["text"].splitlines()]
-        files[profile + ".module"] = "\n".join(lines) + "\n"
+        rules_text = "\n".join(lines) + "\n"
+        if profile == "default":
+            # Keep the legacy module functional for clients still using an older base.
+            header = ["#!name=Default (legacy)", "#!desc=After refreshing base.conf, disable this module."]
+            marker = "[Rule]\n"
+            if base.count(marker) != 1:
+                raise ValueError("Expected one base rule section")
+            files["base.conf"] = "# Release " + TOKEN + "\n" + base.replace(marker, marker + rules_text)
+        else:
+            # Common rules here also support clients that refresh HK before the base.
+            header = ["#!name=Hong Kong (HK only)", "#!desc=Turn on in Hong Kong and off when you leave.",
+                      "# Listed AI, messaging, and media hosts connect directly in Hong Kong.",
+                      "# Protected sign-in and verification hosts still use the proxy."]
+        files[profile + ".module"] = "\n".join(header + ["# Release " + TOKEN, "[Rule]"]) + "\n" + rules_text
         layout[profile] = order
     # Module order includes inline data, but data changes have their own footprint checks.
     layout_sha = fingerprint(canonical({"base": base, "order": layout, "origin": policy["public_origin"],
@@ -250,6 +257,10 @@ def route(files, profile, target, *additional_profiles):
     for name in (profile, *additional_profiles):
         if name != "none":
             lines.extend(files[name + ".module"].partition("[Rule]")[2].splitlines())
+    base_rules = files["base.conf"].partition("[Rule]")[2].strip().splitlines()
+    if not base_rules or base_rules[-1] != "FINAL,PROXY,force-remote-dns":
+        raise ValueError("unexpected base final route")
+    lines.extend(base_rules[:-1])
     for line in lines:
         if not line or line.startswith(("#", "[")):
             continue
@@ -260,9 +271,6 @@ def route(files, profile, target, *additional_profiles):
                 return action
         elif matches(line):
             return action
-    final = files["base.conf"].partition("[Rule]")[2].strip()
-    if final != "FINAL,PROXY,force-remote-dns":
-        raise ValueError("unexpected base final route")
     return "PROXY"
 
 def verify(files, manifest):
@@ -274,12 +282,12 @@ def verify(files, manifest):
             continue
         target, cn, hk = line.split()
         for profiles, expected in ((("default",), cn), (("hk",), hk), (("default", "hk"), hk),
-                                   (("hk", "default"), hk), (("none",), "PROXY")):
+                                   (("hk", "default"), hk), (("none",), cn)):
             actual = route(files, profiles[0], target, *profiles[1:])
             if actual != expected:
                 raise ValueError(f"{profiles}: {target}: expected {expected}, got {actual}")
-    for name in ("default", "hk"):
-        records = [l for l in files[name + ".module"].splitlines() if l.startswith("RULE-SET,")]
+    for name in ("base.conf", "default.module", "hk.module"):
+        records = [l for l in files[name].splitlines() if l.startswith("RULE-SET,")]
         for row in records:
             if not re.fullmatch("RULE-SET," + re.escape(read_json(HERE / "policy.json")["public_origin"]) + "/r/" + manifest["release_id"]
                                 + r"/[a-z][a-z0-9-]*\.list,(PROXY|DIRECT)", row):

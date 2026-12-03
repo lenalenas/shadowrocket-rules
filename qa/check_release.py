@@ -117,7 +117,7 @@ def main():
     legacy_default = any(row.endswith("/international-ai.list,PROXY")
                          for row in lines(release / "default.module", "rule"))
     if not (args.rollback and legacy_default):
-        modes.extend([(("default.module", "hk.module"), 1), (("hk.module", "default.module"), 1)])
+        modes.extend([((), 0), (("default.module", "hk.module"), 1), (("hk.module", "default.module"), 1)])
     for modules, index in modes:
         rules = [rule for name in (*modules, "base.conf")
                  for rule in read_published_rules(release / name, release)]

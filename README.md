@@ -1,6 +1,6 @@
 # Shadowrocket rules
 
-Use your existing proxy node in mainland China and Hong Kong. Keep the default module enabled and switch on the Hong Kong module when you arrive in Hong Kong. Both modes send OpenAI, Claude, and their listed sign-in and verification hosts through the proxy.
+Keep your saved proxy node and use the base configuration on its own in mainland China. In Hong Kong, turn on the Hong Kong module. Both modes send OpenAI, Claude, and their listed sign-in and verification hosts through the proxy.
 
 ## Routing order
 
@@ -27,10 +27,11 @@ Copy these subscription URLs into Shadowrocket. They stay the same when the rule
 | File | Where to add it | When to enable it |
 | --- | --- | --- |
 | [base.conf](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/base.conf) | Config | Select **Use Config** in both regions. |
-| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/default.module) | Modules | Keep enabled in both regions. |
 | [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.module) | Modules | Enable in Hong Kong. Turn off when you leave. |
 
-When upgrading from the single-module setup, refresh both modules and check that their release IDs match before enabling them together. Set **Global Routing** to **Config** and compile after switching modes. Check that all lists downloaded and that a fresh connection takes the route shown above.
+Set **Global Routing** to **Config** and compile after switching modes. Check that all lists downloaded and confirm the route of a fresh connection in the log.
+
+Already subscribed? Refresh the base and Hong Kong files at their existing URLs. Check that the base file says to leave routing modules off in mainland China and that both files show the same release ID. Select the refreshed base and compile. Disable the old default module before enabling Hong Kong. If you restore the original single-module release, enable its default module in mainland China or its Hong Kong module in Hong Kong.
 
 ## Credits and licenses
 

@@ -22,8 +22,18 @@ class BuildTests(unittest.TestCase):
         for key, version in (("zoom-ip4", "4"), ("zoom-ip6", "6"), ("voice", "voice")):
             rule = self.snapshot[key]["rules"][0]
             address = rule.split(",")[1].split("/")[0]
-            for profile in ("default", "hk"):
+            for profile in ("none", "default", "hk"):
                 self.assertEqual(build.route(files, profile, address), "PROXY" if version == "voice" else "DIRECT")
+
+    def test_modules_still_work_if_they_refresh_before_the_base(self):
+        files, _ = build.build(self.snapshot, self.policy, self.base)
+        # Earlier subscribers have a base with only FINAL until their next refresh.
+        files["base.conf"] = self.base
+        for row in (build.HERE / "fixtures.tsv").read_text().splitlines():
+            if row and not row.startswith("#"):
+                host, mainland, hk = row.split()
+                self.assertEqual(build.route(files, "default", host), mainland, host)
+                self.assertEqual(build.route(files, "hk", host), hk, host)
 
     def test_protected_services_win_over_conflicting_direct_rules(self):
         policy = copy.deepcopy(self.policy)
@@ -35,7 +45,7 @@ class BuildTests(unittest.TestCase):
                    "hcaptcha.com", "funcaptcha.com", "js.stripe.com"]
         policy["local"]["apple"]["exact"].extend(targets)
         files, _ = build.build(self.snapshot, policy, self.base)
-        for profile in ("default", "hk"):
+        for profile in ("none", "default", "hk"):
             for target in targets:
                 with self.subTest(profile=profile, target=target):
                     self.assertEqual(build.route(files, profile, target), "PROXY")
@@ -96,7 +106,7 @@ class BuildTests(unittest.TestCase):
         for report in manifest["mainland_sources"].values():
             self.assertEqual(report["source_rows"], report["duplicate_rows"] + report["included_unique"]
                              + len(report["deferred"]))
-        self.assertEqual(build.route(files, "none", "img.new-retail.example"), "PROXY")
+        self.assertEqual(build.route(files, "none", "img.new-retail.example"), "DIRECT")
 
     def test_mainland_parser_accounts_for_every_row(self):
         data = """DOMAIN,one.example
@@ -135,7 +145,7 @@ IP-CIDR,8.8.8.8/32
         for name in list(files):
             if name.endswith(".list"):
                 files[name] = ""
-        for profile in ("default", "hk"):
+        for profile in ("none", "default", "hk"):
             self.assertEqual(build.route(files, profile, "humb.apple.com"), "PROXY")
             self.assertEqual(build.route(files, profile, "accounts.youtube.com"), "PROXY")
             self.assertEqual(build.route(files, profile, "www.openrice.com"), "PROXY")
