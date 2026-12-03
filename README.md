@@ -1,6 +1,14 @@
 # Shadowrocket rules
 
-This repository builds the mainland China and Hong Kong rules for a saved Shadowrocket node. The rules work with the node already saved on the device. The generator uses Python's standard library. Source URLs, revisions and notices are preserved in the bundled snapshot and generated files.
+These profiles let you keep one saved proxy node and switch routing rules when you travel between mainland China and Hong Kong. Both profiles send OpenAI, Claude, and their listed sign-in and identity-verification services through the proxy. The Hong Kong profile allows more services to connect directly.
+
+## Install on iPhone
+
+**Preview as of December 3, 2026.** The first stable release awaits device testing. The [preview issue](https://github.com/lenalenas/shadowrocket-rules/issues/3) links all three files for the same build. You need Shadowrocket and a working proxy node.
+
+1. Keep a copy of your working configuration. Under **Config**, add the preview URL ending in `base.conf` and select **Use Config**. Under **Modules**, add the URLs ending in `default.module` and `hk.module`.
+2. Set **Global Routing** to **Config** and select your saved node. Enable just the module for your location. Disable any previous routing module, compile the configuration, and check that all referenced lists downloaded.
+3. Make a fresh connection and check its route in the log. For example, Google sign-in should use the proxy in both profiles, while Gemini should connect directly in the Hong Kong profile. If a download or a route check fails, switch back to your saved configuration. Downloads from mainland China still need on-device verification.
 
 ## Routing order
 
@@ -13,6 +21,10 @@ Enable one module at a time. Each module applies the first matching rule. The [g
 | Selected Apple, Zoom, mainland China and Hong Kong services | DIRECT | DIRECT |
 | Additional Hong Kong services and media selected for the Hong Kong module | Fall through | DIRECT |
 | All remaining traffic | PROXY | PROXY |
+
+For example, `api.anthropic.com`, Google OAuth, Apple sign-in, and listed Persona hosts take precedence over direct rules. In Hong Kong, selected YouTube media hosts can connect directly while the listed account hosts still use the proxy. Routing follows the destination host or IP, so two requests from one app can take different routes. A domain rule also applies to other apps contacting that host. See the [tested examples](rules/fixtures.tsv).
+
+DIRECT uses the device’s current network. PROXY uses the selected node. Direct domains use system DNS. The base configuration sends its encrypted DNS queries through the proxy and defaults unmatched connections to remote DNS. See [base.conf](rules/base.conf).
 
 The modules carry their protected rules inline so these take precedence even when the phone has no cached lists. Regional exceptions and approved upstream domains are in [policy.json](rules/policy.json).
 
@@ -33,7 +45,24 @@ The build combines community rule lists and vendor network data with this projec
 
 The vendor feeds have no license text in the bundled snapshot. The [GitHub Actions workflow](.github/workflows/rules.yml) uses [actions/checkout](https://github.com/actions/checkout/tree/v4) to fetch this repository. The Python scripts run with the standard library.
 
+### Earlier lists and design references
+
+The earlier configuration subscribed to ma-wenqian’s Claude list and proxyBug’s Zoom domains, both credited above. It also used DDcat2025’s [OpenAI Precise](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Precise.list) and [OpenAI Voice](https://github.com/DDcat2025/openai-shadowrocket-rules/blob/main/rule/Shadowrocket/OpenAI/OpenAI_Voice.list), and blackmatrix7’s [Tencent](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Tencent/Tencent_Domain.list) and [Alibaba](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/Alibaba/Alibaba_Domain.list) lists. The current build gets Voice networks directly from OpenAI and selected service domains from the inputs above.
+
+Johnshall’s [lazy.conf](https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/lazy.conf) and DuskWander87’s [regional configuration](https://github.com/DuskWander87/shadowrocket-config/blob/271b9fe31248/shadowrocket.conf) served as comparison profiles. LingJingMaster’s [AI and regional lists](https://github.com/LingJingMaster/Shadowrocket-Rules) helped identify services for review. The build assigns routing actions locally. Each linked work retains its own terms. This repository currently specifies no separate license for its original scripts or policy.
+
+## Reproduce a build
+
+From the repository root, run the following with Python 3. The first command runs the tests. The second builds the bundled snapshot and writes the three entry files, their seven lists, and a manifest to a new or empty directory. Add `--online` to check current upstream data.
+
+```sh
+python3 -m unittest discover -s rules
+python3 rules/build.py --output ./build
+```
+
 ## First publication
+
+These steps are for the repository maintainer. Subscribers can use the stable URLs below once the first preview has been approved.
 
 1. Open **Actions → Shadowrocket rules → Run workflow** on the default branch. Select **seed** to build the bundled, checked inputs. A successful run opens an issue with three preview URLs.
 2. On iPhone, keep the working configuration. Import the preview conf in Config and the two preview modules in Modules. Enable one regional module at a time, compile and confirm all rule sets download. Confirm protected logins use PROXY in both profiles and the intended local services use DIRECT.
