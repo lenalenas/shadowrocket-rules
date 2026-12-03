@@ -1,0 +1,88 @@
+name: Shadowrocket rules
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [seed, online, approve, rollback]
+        default: seed
+        description: Preview bundled rules, check upstream, or promote a tested preview
+      release_id:
+        description: Full ID of the preview tested on iPhone (approve only)
+        required: false
+      previous:
+        description: Current v1 release ID, or none for the first promotion
+        default: none
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: publish-shadowrocket
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    env:
+      MODE: ${{ inputs.mode || 'online' }}
+      RID: ${{ inputs.release_id }}
+      PREVIOUS: ${{ inputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run existing unit tests
+        run: python3 -m unittest discover -s rules -p 'test_*.py'
+      - name: Load publication branch
+        run: |
+          set -eu
+          branch=$(git ls-remote --heads origin refs/heads/release)
+          if [ -n "$branch" ]; then
+            git fetch origin refs/heads/release
+            git worktree add --detach "$RUNNER_TEMP/publication" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/publication" HEAD
+            git -C "$RUNNER_TEMP/publication" switch --orphan first-publication
+          fi
+      - name: Verify files and prepare update
+        id: release
+        run: |
+          set -eu
+          pub="$RUNNER_TEMP/publication"
+          if [[ "$MODE" = approve || "$MODE" = rollback ]]; then
+            options=()
+            if [ "$MODE" = rollback ]; then options+=(--rollback); fi
+            [[ "$RID" =~ ^[0-9a-f]{64}$ ]]
+            python3 qa/check_release.py "$pub/r/$RID"
+            python3 rules/publish.py "$pub" --approve "$RID" "${options[@]}" --expected "$PREVIOUS" --outputs "$GITHUB_OUTPUT"
+          else
+            flags=()
+            if [ "$MODE" = online ]; then flags+=(--online); fi
+            python3 rules/build.py "${flags[@]}" --output "$RUNNER_TEMP/output"
+            rid=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release_id"])' "$RUNNER_TEMP/output/manifest.json")
+            mv "$RUNNER_TEMP/output" "$RUNNER_TEMP/$rid"
+            python3 qa/check_release.py "$RUNNER_TEMP/$rid"
+            python3 rules/publish.py "$pub" --candidate "$RUNNER_TEMP/$rid" --outputs "$GITHUB_OUTPUT"
+          fi
+      - name: Publish in one commit
+        run: |
+          cd "$RUNNER_TEMP/publication"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update checked Shadowrocket rules'
+            git push origin HEAD:refs/heads/release
+          fi
+      - name: Notify Lena of a preview requiring review
+        if: steps.release.outputs.status == 'review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ steps.release.outputs.rid }}
+          CURRENT: ${{ steps.release.outputs.previous }}
+        run: |
+          title="Review Shadowrocket rules $CANDIDATE"
+          existing=$(gh issue list --state all --search "$CANDIDATE in:title" --json title --jq '.[].title')
+          if ! grep -Fxq "$title" <<< "$existing"; then
+            base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/release/r/$CANDIDATE"
+            printf '%s\n' "@lenalenas Please test the three preview URLs before promotion." "$base/base.conf" "$base/default.module" "$base/hk.module" "Current v1 ID: $CURRENT" "Candidate ID: $CANDIDATE" > "$RUNNER_TEMP/review.txt"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/review.txt"
+          fi
