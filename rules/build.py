@@ -169,8 +169,18 @@ def build(snapshot, policy, base):
     if TOKEN in base:
         raise ValueError("unexpected template token inside base")
     common_direct = [(group, "DIRECT") for group in ("apple", "zoom", "mainland", "hk-services")]
+    # Outside Hong Kong these domains rely on FINAL,PROXY. A direct rule for
+    # even one subdomain would defeat that fallback.
+    for group, _ in common_direct:
+        for rule in groups[group]:
+            if not rule.startswith("DOMAIN"):
+                continue
+            host = rule.split(",")[1]
+            for ai_rule in groups["international-ai"]:
+                if domain_matches(ai_rule, host) or domain_matches(rule, ai_rule.split(",")[1]):
+                    raise ValueError(f"Conflicting mainland routes: {group} {rule} and {ai_rule}")
     orders = {
-        "default": [("protected", "PROXY"), ("international-ai", "PROXY")] + common_direct,
+        "default": [("protected", "PROXY")] + common_direct,
         "hk": [("protected", "PROXY"), ("international-ai", "DIRECT")] + common_direct
               + [("hk-personal", "DIRECT"), ("media", "DIRECT")],
     }
@@ -218,7 +228,7 @@ def build(snapshot, policy, base):
     }
     return files, manifest
 
-def route(files, profile, target):
+def route(files, profile, target, *additional_profiles):
     """Evaluate only the grammar emitted here, using the actual generated module and list bytes."""
     try:
         ip = ipaddress.ip_address(target)
@@ -230,7 +240,10 @@ def route(files, profile, target):
         if kind == "DOMAIN-SUFFIX": return ip is None and (target == value or target.endswith("." + value))
         if kind in ("IP-CIDR", "IP-CIDR6"): return ip is not None and ip in ipaddress.ip_network(value)
         raise ValueError(rule)
-    lines = files[profile + ".module"].partition("[Rule]")[2].splitlines() if profile != "none" else []
+    lines = []
+    for name in (profile, *additional_profiles):
+        if name != "none":
+            lines.extend(files[name + ".module"].partition("[Rule]")[2].splitlines())
     for line in lines:
         if not line or line.startswith(("#", "[")):
             continue
@@ -254,10 +267,11 @@ def verify(files, manifest):
         if not line or line.startswith("#"):
             continue
         target, cn, hk = line.split()
-        for profile, expected in (("default", cn), ("hk", hk), ("none", "PROXY")):
-            actual = route(files, profile, target)
+        for profiles, expected in ((("default",), cn), (("hk",), hk), (("default", "hk"), hk),
+                                   (("hk", "default"), hk), (("none",), "PROXY")):
+            actual = route(files, profiles[0], target, *profiles[1:])
             if actual != expected:
-                raise ValueError(f"{profile}: {target}: expected {expected}, got {actual}")
+                raise ValueError(f"{profiles}: {target}: expected {expected}, got {actual}")
     for name in ("default", "hk"):
         records = [l for l in files[name + ".module"].splitlines() if l.startswith("RULE-SET,")]
         for row in records:

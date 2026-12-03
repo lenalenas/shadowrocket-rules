@@ -51,8 +51,8 @@ def lines(path, section=None):
             yield line
 
 
-def read_published_rules(module, base, release, name):
-    for row in [*lines(module, "rule"), *lines(base, "rule")]:
+def read_published_rules(module, release):
+    for row in lines(module, "rule"):
         fields = [x.strip() for x in row.split(",")]
         kind = fields[0]
         if kind == "FINAL":
@@ -60,7 +60,7 @@ def read_published_rules(module, base, release, name):
         elif kind in ("RULE-SET", "DOMAIN-SET"):
             url = urlparse(fields[1])
             path = url.path.split("/")
-            prefix = ["", "lenalenas", "shadowrocket-rules", "release", "r", name]
+            prefix = ["", "lenalenas", "shadowrocket-rules", "release", "r", release.name]
             if (url.scheme, url.netloc) != ("https", "raw.githubusercontent.com") or path[:-1] != prefix or url.query or url.fragment:
                 raise ValueError(f"{module.name}: mutable or nonlocal dependency {url.path}")
             if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}\.list", path[-1]):
@@ -102,6 +102,8 @@ def route(rules, host):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release", type=Path, help=".../r/<64-character release ID>")
+    parser.add_argument("--rollback", action="store_true",
+                        help="Allow standalone profiles when restoring a pre-stacking release")
     args = parser.parse_args()
     release = args.release.resolve()
     if not re.fullmatch(r"[a-f0-9]{64}", release.name):
@@ -111,15 +113,21 @@ def main():
     if base_rules[-1] != "FINAL,PROXY,force-remote-dns":
         raise SystemExit("Unexpected FINAL policy")
     errors = []
-    for index, name in enumerate(("default.module", "hk.module")):
-        rules = list(read_published_rules(release / name, base, release, release.name))
+    modes = [(("default.module",), 0), (("hk.module",), 1)]
+    legacy_default = any(row.endswith("/international-ai.list,PROXY")
+                         for row in lines(release / "default.module", "rule"))
+    if not (args.rollback and legacy_default):
+        modes.extend([(("default.module", "hk.module"), 1), (("hk.module", "default.module"), 1)])
+    for modules, index in modes:
+        rules = [rule for name in (*modules, "base.conf")
+                 for rule in read_published_rules(release / name, release)]
         for host, expected in CASES.items():
             actual = route(rules, host)
             if actual != expected[index]:
-                errors.append(f"{name}: {host}: expected {expected[index]}, found {actual}")
+                errors.append(f"{modules}: {host}: expected {expected[index]}, found {actual}")
     if errors:
         raise SystemExit("\n".join(errors))
-    print(f"PASS {len(CASES) * 2} route decisions in generated files ({release.name})")
+    print(f"PASS {len(CASES) * len(modes)} route decisions in generated files ({release.name})")
 
 
 if __name__ == "__main__":

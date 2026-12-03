@@ -53,7 +53,7 @@ jobs:
             options=()
             if [ "$MODE" = rollback ]; then options+=(--rollback); fi
             [[ "$RID" =~ ^[0-9a-f]{64}$ ]]
-            python3 qa/check_release.py "$pub/r/$RID"
+            python3 qa/check_release.py "${options[@]}" "$pub/r/$RID"
             python3 rules/publish.py "$pub" --approve "$RID" "${options[@]}" --expected "$PREVIOUS" --outputs "$GITHUB_OUTPUT"
           else
             flags=()

@@ -39,6 +39,14 @@ class BuildTests(unittest.TestCase):
                 with self.subTest(profile=profile, target=target):
                     self.assertEqual(build.route(files, profile, target), "PROXY")
 
+    def test_common_direct_rule_cannot_override_ai_proxy_fallback(self):
+        for kind, host in (("exact", "gemini.google.com"), ("suffix", "cohere.ai")):
+            with self.subTest(host=host):
+                policy = copy.deepcopy(self.policy)
+                policy["local"]["apple"][kind].append(host)
+                with self.assertRaisesRegex(ValueError, "Conflicting mainland routes"):
+                    build.build(self.snapshot, policy, self.base)
+
     def test_remote_html_unknown_matcher_and_empty_abort(self):
         for payload, kind in [(b"<!DOCTYPE html>", "rules"), (b"URL-REGEX,.*", "rules"),
                               (b"@@@", "geo"), (b'{"prefixes":[]}', "voice"),

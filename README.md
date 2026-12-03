@@ -1,6 +1,6 @@
 # Shadowrocket rules
 
-Use your existing proxy node in mainland China and Hong Kong. Choose the module for your location. Both send OpenAI, Claude, and their listed sign-in and verification hosts through the proxy.
+Use your existing proxy node in mainland China and Hong Kong. Keep the default module enabled and switch on the Hong Kong module when you arrive in Hong Kong. Both modes send OpenAI, Claude, and their listed sign-in and verification hosts through the proxy.
 
 ## Routing order
 
@@ -27,10 +27,10 @@ Copy these subscription URLs into Shadowrocket. They stay the same when the rule
 | File | Where to add it | When to enable it |
 | --- | --- | --- |
 | [base.conf](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/base.conf) | Config | Select **Use Config** in both regions. |
-| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/default.module) | Modules | Mainland China only. |
-| [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.module) | Modules | Hong Kong only. |
+| [default.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/default.module) | Modules | Keep enabled in both regions. |
+| [hk.module](https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/v1/hk.module) | Modules | Enable in Hong Kong. Turn off when you leave. |
 
-Set **Global Routing** to **Config**, enable only the module for your location, and compile. Check that all lists downloaded and that a fresh connection takes the route shown above.
+When upgrading from the single-module setup, refresh both modules and check that their release IDs match before enabling them together. Set **Global Routing** to **Config** and compile after switching modes. Check that all lists downloaded and that a fresh connection takes the route shown above.
 
 ## Credits and licenses
 
