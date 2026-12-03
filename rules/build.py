@@ -188,13 +188,19 @@ def build(snapshot, policy, base):
     mismatch = referenced.symmetric_difference(groups)
     if mismatch:
         raise ValueError("Generated groups and profile references disagree: " + ", ".join(sorted(mismatch)))
-    files = {"base.conf": "# Release " + TOKEN + "\n" + base}
+    files = {"base.conf": "# 共用配置｜大陆和香港都选用 base.conf\n# Release " + TOKEN + "\n" + base}
     for name, rules in groups.items():
         if name != "protected":
             files[name + ".list"] = license_comments(snapshot, name) + "\n".join(sorted(rules)) + "\n"
     direct, protected, layout = [], [], {}
     for profile, order in orders.items():
-        lines = ["#!name=Shadowrocket " + profile, "#!desc=Release " + TOKEN, "[Rule]"]
+        if profile == "default":
+            lines = ["#!name=日常分流 · 常开", "#!desc=大陆和香港都开。到香港时，再打开「香港直连」。",
+                     "# OpenAI、Claude 和已收录的登录、验证请求走代理。未匹配的连接也走代理。"]
+        else:
+            lines = ["#!name=香港直连 · 仅在香港开", "#!desc=到香港打开，离开香港关闭。「日常分流」一直开着。",
+                     "# 香港额外直连已收录的 Gemini、通讯和影音服务；登录和身份验证仍按保护规则走代理。"]
+        lines.extend(["# 两份模块更新到同一版本后，上下顺序均可。", "# Release " + TOKEN, "[Rule]"])
         for name, action in order:
             footprint = [f"{profile}\t{name}\t{r}" for r in sorted(groups[name])]
             (direct if action == "DIRECT" else protected).extend(footprint)
