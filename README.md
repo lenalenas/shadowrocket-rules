@@ -19,9 +19,9 @@ The profiles match domains and IP ranges. For example, in Hong Kong, Google sign
 
 <a id="first-publication"></a>
 
-## Install on iPhone
+## Use in Shadowrocket
 
-**Preview, December 3, 2026.** The first stable release is pending iPhone testing. Keep your working configuration and use a saved proxy node. Copy the three links from the same preview into Shadowrocket.
+**Preview, December 3, 2026.** The first stable release is pending device testing. Keep your working configuration and use a saved proxy node. Copy the three links from the same preview into Shadowrocket.
 
 | File | Where to add it | When to enable it |
 | --- | --- | --- |
