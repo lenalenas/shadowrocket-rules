@@ -2,7 +2,7 @@
 #!desc=Turn on in Hong Kong and off when you leave.
 # Listed AI, messaging, and media hosts connect directly in Hong Kong.
 # Protected sign-in and verification hosts still use the proxy.
-# Release 046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c
+# Release 7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803
 [Rule]
 DOMAIN,account.apple.com,PROXY
 DOMAIN,accounts.google.com,PROXY
@@ -676,13 +676,13 @@ IP-CIDR,9.205.94.183/32,PROXY,no-resolve
 IP-CIDR,9.205.94.184/32,PROXY,no-resolve
 IP-CIDR,9.205.94.185/32,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/32,PROXY,no-resolve
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/international-ai.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/apple.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/zoom.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/mainland.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/hk-services.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/hk-personal.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/046d25fced7fdd3b5e4473c7d5ded935e04268e417cb906411447185512edc1c/media.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/international-ai.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/apple.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/zoom.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/mainland.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/hk-services.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/hk-personal.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/7fcafcb8911762ded7470441b7aaf945b59d5dd34811846fcc0553d8fe699803/media.list,DIRECT
 # Claude community rules (ma-wenqian): https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/b8054cd055813f9a1b04f5113eef3f0ca13022f2/rules/claude.list
 # MIT License
 # 
@@ -705,8 +705,8 @@ RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE OTHER DEALINGS IN THE
 # SOFTWARE.
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/f3813aaebe12433cbbe0489cdc0fdec72e677aa7/data/openai
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/f3813aaebe12433cbbe0489cdc0fdec72e677aa7/data/anthropic
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/dbc72aba07463d0fa61f5767079969983d7cd80f/data/openai
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/dbc72aba07463d0fa61f5767079969983d7cd80f/data/anthropic
 # MIT License
 # 
 # Copyright (c) 2018-2019 V2Ray
