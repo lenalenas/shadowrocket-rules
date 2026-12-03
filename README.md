@@ -6,14 +6,19 @@ Use one saved proxy node with two routing profiles. Choose the mainland China or
 
 **Proxy** sends a connection through your selected node. **Direct** uses your current Wi-Fi or cellular connection. Shadowrocket applies the first matching rule to each destination. Signing in and playing a video in the same app can take different routes.
 
-| Destination | Mainland China | Hong Kong |
-| --- | --- | --- |
-| OpenAI and Claude, including their listed API and voice endpoints | Proxy | Proxy |
-| Listed sign-in, verification, and payment hosts, including Google Accounts, Apple sign-in, Persona, and Stripe | Proxy | Proxy |
-| Other listed AI services, including Gemini and Perplexity | Proxy | Direct |
-| Listed Apple services, Zoom Meetings, mainland services such as Taobao, and Hong Kong services such as gov.hk | Direct | Direct |
-| Additional services selected for Hong Kong, including WhatsApp and LINE, and media hosts such as YouTube’s video CDN | Proxy | Direct |
-| Any destination that matches no rule | Proxy | Proxy |
+| Destination | Mainland China | Hong Kong | Who maintains the list? |
+| --- | --- | --- | --- |
+| OpenAI and Claude, including API hosts and OpenAI Voice | Proxy | Proxy | Project entries plus v2fly’s OpenAI and Anthropic lists, ma-wenqian’s Claude list, and OpenAI’s Voice IP feed. |
+| Known sign-in, verification, and payment hosts, including Google Accounts, Apple sign-in, Persona, and Stripe | Proxy | Proxy | The project maintains these exceptions in [policy.json](rules/policy.json). |
+| Other listed AI services, including Gemini and Perplexity | Proxy | Direct | The project selects domains from v2fly’s international AI list and adds local entries. |
+| Listed Apple services | Direct | Direct | The project maintains the Apple domain list. The sign-in exceptions above take priority. |
+| Zoom Meetings | Direct | Direct | Zoom supplies the IP ranges. proxyBug supplies the domain list and a separate copy of the ranges used for cross-checking. |
+| Mainland services such as Taobao and Tencent Meeting | Direct | Direct | The project filters and merges ACL4SSR and DuskWander87 lists, then adds selected v2fly domains, Tencent Meeting hosts from Tencent’s feed, and local entries. |
+| Listed Hong Kong services such as gov.hk | Direct | Direct | The project maintains local entries and selects additional v2fly domains. |
+| Additional services selected for Hong Kong, including WhatsApp, LINE, and YouTube media hosts | Proxy | Direct | Project-maintained entries and selected domains from v2fly’s messaging, media, and other service lists. |
+| Any destination that matches no rule | Proxy | Proxy | The project sets the fallback in [base.conf](rules/base.conf). |
+
+The project sets the route in both regions for every row. [Source files, revisions, and licenses](#third-party-sources) are listed below.
 
 The profiles match domains and IP ranges. For example, in Hong Kong, Google sign-in still uses the proxy even when the Gemini product host connects directly. See the [domain policy](rules/policy.json), [tested examples](rules/fixtures.tsv), and [DNS settings](rules/base.conf).
 
