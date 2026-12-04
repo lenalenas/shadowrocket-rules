@@ -30,6 +30,17 @@ wx.qq.com DIRECT DIRECT
 www.taobao.com DIRECT DIRECT
 www.alipay.com DIRECT DIRECT
 www.deepseek.com DIRECT DIRECT
+terms.aimap.com DIRECT DIRECT
+vw.faw-vw.com DIRECT DIRECT
+gov.cn DIRECT DIRECT
+www.csrc.gov.cn DIRECT DIRECT
+docs.jiguang.cn DIRECT DIRECT
+api.jpush.cn DIRECT DIRECT
+www.qchannel01.cn DIRECT DIRECT
+www.tencent.cn DIRECT DIRECT
+devs.umeng.com DIRECT DIRECT
+notgov.cn PROXY PROXY
+aimap.com.example PROXY PROXY
 meeting.zoom.us DIRECT DIRECT
 api.volces.com PROXY PROXY
 103.1.1.1 PROXY PROXY
