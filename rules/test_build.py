@@ -186,6 +186,19 @@ IP-CIDR,8.8.8.8/32
             with self.assertRaisesRegex(OSError, "upstream unavailable"):
                 collect()
 
+    def test_token_only_sent_to_github_api_without_forwarding_on_redirect(self):
+        for url, authenticated in [
+            ("https://api.github.com/repos/example/rules/commits/main", True),
+            ("https://raw.githubusercontent.com/example/rules/main/list", False),
+            ("https://example.org/rules", False),
+        ]:
+            with self.subTest(url=url), patch.dict("os.environ", GITHUB_TOKEN="test-token"):
+                with patch("sources.urlopen", return_value=BytesIO(b"list")) as fetch:
+                    download(url)
+                request = fetch.call_args.args[0]
+                self.assertEqual(request.get_header("Authorization"), "Bearer test-token" if authenticated else None)
+                self.assertNotIn("Authorization", request.headers)
+
     def test_transient_download_timeout(self):
         with patch("sources.urlopen", side_effect=[TimeoutError(), BytesIO(b"list")]) as fetch:
             self.assertEqual(download("https://example.org/rules"), b"list")

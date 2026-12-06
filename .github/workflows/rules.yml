@@ -46,6 +46,8 @@ jobs:
           fi
       - name: Verify files and prepare update
         id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -eu
           pub="$RUNNER_TEMP/publication"
