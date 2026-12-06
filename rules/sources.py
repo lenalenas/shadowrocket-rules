@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import ipaddress
 import json
+import os
 import re
 from urllib.error import URLError
 from urllib.parse import quote
@@ -40,6 +41,10 @@ INCLUDE = re.compile(r"[a-z0-9_!.-]{1,80}")
 
 def download(url):
     request = Request(url, headers={"User-Agent": "sr-policy/1", "Accept-Encoding": "identity"})
+    if request.host == "api.github.com" and url.startswith("https://"):
+        token = os.environ.get("GITHUB_TOKEN")
+        if token:
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
     for attempt in range(2):
         try:
             with urlopen(request, timeout=25) as response:
