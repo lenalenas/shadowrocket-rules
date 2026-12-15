@@ -10,7 +10,7 @@ on:
         default: seed
         description: Preview seed, auto-publish online, approve a held release, or roll back
       release_id:
-        description: Full target release ID for approve or rollback
+        description: Target release ID (leave both IDs blank to undo the last publication)
         required: false
       previous:
         description: Current v1 release ID, or none for the first promotion
@@ -53,7 +53,13 @@ jobs:
           pub="$RUNNER_TEMP/publication"
           if [[ "$MODE" = approve || "$MODE" = rollback ]]; then
             options=()
-            if [ "$MODE" = rollback ]; then options+=(--rollback); fi
+            if [ "$MODE" = rollback ]; then
+              options+=(--rollback)
+              if [[ -z "$RID" && "$PREVIOUS" == none ]]; then
+                RID=$(cat "$pub/previous")
+                PREVIOUS=$(PYTHONPATH=rules python3 -c 'import sys; from publish import active_id, Path; print(active_id(Path(sys.argv[1])))' "$pub")
+              fi
+            fi
             [[ "$RID" =~ ^[0-9a-f]{64}$ ]]
             python3 qa/check_release.py "${options[@]}" "$pub/r/$RID"
             python3 rules/publish.py "$pub" --approve "$RID" "${options[@]}" --expected "$PREVIOUS" --outputs "$GITHUB_OUTPUT"
@@ -80,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE: ${{ steps.release.outputs.rid }}
           CURRENT: ${{ steps.release.outputs.previous }}
-          FAILED: ${{ failure() }}
+          FAILED: ${{ job.status == 'failure' }}
         run: |
           set -eu
           title="Shadowrocket | Automatic update needs attention"
@@ -97,7 +103,7 @@ jobs:
             echo "Active release: $CURRENT" >> "$body"
             echo "Candidate: $CANDIDATE" >> "$body"
           fi
-          existing=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title --jq '.[] | select(.title == "Shadowrocket | Automatic update needs attention") | .number' | head -1)
+          existing=$(gh issue list --state open --limit 100 --json number,title,author --jq '.[] | select(.author.login == "app/github-actions" and .title == "Shadowrocket | Automatic update needs attention") | .number' | head -1)
           if [[ -n "$existing" ]]; then
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$existing" -F "body=@$body" --silent
           else

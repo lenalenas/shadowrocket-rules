@@ -1,7 +1,8 @@
-"""Stage checked files for preview. Promote only the reviewed bytes to v1."""
+"""Publish checked online updates and keep immutable releases for rollback."""
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 
@@ -28,7 +29,48 @@ def rules(path, release_id):
             if line.strip() and (not line.startswith("#") or line.startswith("#!"))]
 
 
-def stage(root, build):
+def routing(directory):
+    return {name: rules(directory / name, directory.name) for name in ENTRY + LISTS}
+
+
+def layout(lines):
+    # A contiguous block of inline protected hosts can grow without moving
+    # behind a DIRECT list. Keep its position in the comparison.
+    result = []
+    for line in lines:
+        if line.startswith(("DOMAIN,", "DOMAIN-SUFFIX,", "IP-CIDR,", "IP-CIDR6,")) and ",PROXY" in line:
+            if result and result[-1] == "<protected>":
+                continue
+            line = "<protected>"
+        result.append(line)
+    return result
+
+
+def review_reasons(before, after):
+    """Count replacements twice, but count shared inline proxy rules only once."""
+    reasons = []
+    changes = set()
+    for name in ENTRY + LISTS:
+        old, new = before[name], after[name]
+        if old == new:
+            continue
+        if name in ENTRY:
+            if layout(old) != layout(new):
+                reasons.append(f"{name}: configuration or routing order changed.")
+            if any(r.startswith("DOMAIN") for r in set(old) - set(new)):
+                reasons.append(f"{name}: protected domain removed.")
+        elif any(r.startswith("IP-") for r in set(old) ^ set(new)):
+            reasons.append(f"{name}: DIRECT network ranges changed.")
+        delta = set(old) ^ set(new)
+        if len(delta) > max(3, math.ceil(len(old) * 0.05)):
+            reasons.append(f"{name}: {len(delta)} additions and removals exceed the file limit.")
+        changes.update(("inline" if name in ENTRY else name, r) for r in delta)
+    if len(changes) > 50:
+        reasons.append(f"{len(changes)} additions and removals exceed the release limit.")
+    return reasons
+
+
+def stage(root, build, *, online=False):
     manifest = json.loads((build / "manifest.json").read_text())
     rid = manifest["release_id"]
     if not HEX.fullmatch(rid) or set(manifest["files"]) != set(ENTRY + LISTS):
@@ -52,18 +94,22 @@ def stage(root, build):
     old = active_id(root)
     if old == rid:
         return rid, "unchanged", []
+    if not online:
+        return rid, "preview", []
     reasons = []
-    if (root / "withdrawn" / rid).exists():
-        reasons.append("Previously rolled back; explicit approval required.")
+    after = routing(candidate)
+    for marker in (root / "withdrawn").glob("*"):
+        if marker.name == rid or routing(root / "r" / marker.name) == after:
+            reasons.append("Previously rolled back; explicit approval required.")
+            break
     if not old:
         reasons.append("First release requires iPhone acceptance.")
     else:
+        verify_candidate(root, old)
         previous = root / "r" / old
-        for name in ENTRY + LISTS:
-            before = rules(previous / name, old)
-            after = rules(candidate / name, rid)
-            if before != after:
-                reasons.append(f"{name}: routing content changed ({len(before)} to {len(after)} lines).")
+        if any((root / "v1" / name).read_bytes() != (previous / name).read_bytes() for name in ENTRY):
+            raise ValueError("Active subscription differs from its immutable release")
+        reasons.extend(review_reasons(routing(previous), after))
     if manifest["missing_approved"]:
         reasons.append("Missing approved domains: " + ", ".join(manifest["missing_approved"]))
     if reasons:
@@ -96,6 +142,8 @@ def promote(root, rid, expected, *, rollback=False):
     if rollback and expected and expected != rid:
         (root / "withdrawn").mkdir(exist_ok=True)
         (root / "withdrawn" / expected).touch()
+    if expected and expected != rid:
+        (root / "previous").write_text(expected + "\n")
     (root / "v1").mkdir(exist_ok=True)
     for name in ENTRY:
         shutil.copyfile(candidate / name, root / "v1" / name)
@@ -107,6 +155,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--candidate", type=Path)
     group.add_argument("--approve")
+    parser.add_argument("--online", action="store_true")
     parser.add_argument("--rollback", action="store_true")
     parser.add_argument("--expected", default="none")
     parser.add_argument("--outputs", type=Path, required=True)
@@ -115,7 +164,7 @@ if __name__ == "__main__":
         promote(args.publication, args.approve, None if args.expected == "none" else args.expected, rollback=args.rollback)
         rid, status, reasons = args.approve, "published", []
     else:
-        rid, status, reasons = stage(args.publication, args.candidate)
+        rid, status, reasons = stage(args.publication, args.candidate, online=args.online)
     with args.outputs.open("a") as stream:
         print("rid=" + rid, "status=" + status,
               "previous=" + (active_id(args.publication) or "none"), sep="\n", file=stream)
