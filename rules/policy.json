@@ -338,7 +338,17 @@
         "c.docs.google.com",
         "notion-static.com",
         "notion.com",
-        "notion.so"
+        "notion.so",
+        "redd.it",
+        "reddit.com",
+        "redditblog.com",
+        "reddithelp.com",
+        "redditinc.com",
+        "redditmail.com",
+        "redditmedia.com",
+        "redditspace.com",
+        "redditstatic.com",
+        "redditstatus.com"
       ],
       "exact": [
         "bing.com",
@@ -397,6 +407,8 @@
         "photos.google.com",
         "places.googleapis.com",
         "pop.gmail.com",
+        "reddit.app.link",
+        "reddit.map.fastly.net",
         "routes.googleapis.com",
         "sheets.google.com",
         "sheets.googleapis.com",

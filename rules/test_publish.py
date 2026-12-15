@@ -69,6 +69,7 @@ class PublishTests(unittest.TestCase):
         promote(self.root, old, None)
         new, _, _ = self.candidate("DOMAIN,example.org")
         promote(self.root, old, new, rollback=True)
+        self.assertEqual((self.root / "previous").read_text(), "")
         self.assertEqual(self.candidate("DOMAIN,example.org", comment="# refreshed")[1], "review")
         self.assertEqual(active_id(self.root), old)
 
@@ -87,6 +88,7 @@ class PublishTests(unittest.TestCase):
         blank = dict.fromkeys(ENTRY + LISTS, [])
         for name, rule in [("base.conf", "DOMAIN,login.example,PROXY"),
                            ("hk.module", "RULE-SET,foo,DIRECT"),
+                           ("base.conf", "IP-CIDR,192.0.2.0/24,PROXY,no-resolve"),
                            ("zoom.list", "IP-CIDR,192.0.2.0/24,no-resolve")]:
             self.assertTrue(review_reasons({**blank, name: [rule]}, blank))
         before = {name: [str(i) for i in range(200)] for name in LISTS}
@@ -94,3 +96,10 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(len(review_reasons({**blank, **before}, {**blank, **after})), 1)
         self.assertTrue(review_reasons({**blank, "media.list": ["a", "b"]},
                                        {**blank, "media.list": ["c", "d"]}))
+
+    def test_unchanged_id_still_checks_active_files(self):
+        old, _, _ = self.candidate()
+        promote(self.root, old, None)
+        (self.root / "v1" / "base.conf").write_text("damaged")
+        with self.assertRaisesRegex(ValueError, "subscription"):
+            self.candidate()

@@ -57,8 +57,8 @@ def review_reasons(before, after):
         if name in ENTRY:
             if layout(old) != layout(new):
                 reasons.append(f"{name}: configuration or routing order changed.")
-            if any(r.startswith("DOMAIN") for r in set(old) - set(new)):
-                reasons.append(f"{name}: protected domain removed.")
+            if any(r.startswith(("DOMAIN", "IP-")) for r in set(old) - set(new)):
+                reasons.append(f"{name}: protected route removed.")
         elif any(r.startswith("IP-") for r in set(old) ^ set(new)):
             reasons.append(f"{name}: DIRECT network ranges changed.")
         delta = set(old) ^ set(new)
@@ -92,6 +92,11 @@ def stage(root, build, *, online=False):
         (metadata / (rid + ".json")).write_text(canonical(gaps))
     verify_candidate(root, rid)
     old = active_id(root)
+    if old and online:
+        verify_candidate(root, old)
+        previous = root / "r" / old
+        if any((root / "v1" / name).read_bytes() != (previous / name).read_bytes() for name in ENTRY):
+            raise ValueError("Active subscription differs from its immutable release")
     if old == rid:
         return rid, "unchanged", []
     if not online:
@@ -105,10 +110,6 @@ def stage(root, build, *, online=False):
     if not old:
         reasons.append("First release requires iPhone acceptance.")
     else:
-        verify_candidate(root, old)
-        previous = root / "r" / old
-        if any((root / "v1" / name).read_bytes() != (previous / name).read_bytes() for name in ENTRY):
-            raise ValueError("Active subscription differs from its immutable release")
         reasons.extend(review_reasons(routing(previous), after))
     if manifest["missing_approved"]:
         reasons.append("Missing approved domains: " + ", ".join(manifest["missing_approved"]))
@@ -143,7 +144,7 @@ def promote(root, rid, expected, *, rollback=False):
         (root / "withdrawn").mkdir(exist_ok=True)
         (root / "withdrawn" / expected).touch()
     if expected and expected != rid:
-        (root / "previous").write_text(expected + "\n")
+        (root / "previous").write_text("" if rollback else expected + "\n")
     (root / "v1").mkdir(exist_ok=True)
     for name in ENTRY:
         shutil.copyfile(candidate / name, root / "v1" / name)
@@ -166,6 +167,9 @@ if __name__ == "__main__":
     else:
         rid, status, reasons = stage(args.publication, args.candidate, online=args.online)
     with args.outputs.open("a") as stream:
+        if status == "review":
+            digest = hashlib.sha256(canonical(routing(args.publication / "r" / rid)).encode()).hexdigest()
+            print("routing=" + digest, file=stream)
         print("rid=" + rid, "status=" + status,
               "previous=" + (active_id(args.publication) or "none"), sep="\n", file=stream)
     print(rid, status, *reasons, sep="\n")

@@ -32,8 +32,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run existing unit tests
+        id: tests
         run: python3 -m unittest discover -s rules -p 'test_*.py'
       - name: Load publication branch
+        id: load
         run: |
           set -eu
           branch=$(git ls-remote --heads origin refs/heads/release)
@@ -73,6 +75,7 @@ jobs:
             python3 rules/publish.py "$pub" "${flags[@]}" --candidate "$RUNNER_TEMP/$rid" --outputs "$GITHUB_OUTPUT"
           fi
       - name: Publish in one commit
+        id: push
         run: |
           cd "$RUNNER_TEMP/publication"
           git add -A
@@ -86,14 +89,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE: ${{ steps.release.outputs.rid }}
           CURRENT: ${{ steps.release.outputs.previous }}
+          ROUTING: ${{ steps.release.outputs.routing }}
+          PHASE: ${{ steps.tests.outcome == 'failure' && 'tests' || steps.load.outcome == 'failure' && 'load' || steps.release.outcome == 'failure' && 'build' || steps.push.outcome == 'failure' && 'push' || 'checkout' }}
           FAILED: ${{ job.status == 'failure' }}
         run: |
           set -eu
           title="Shadowrocket | Automatic update needs attention"
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [[ "$FAILED" == true ]]; then
-            summary="The $MODE run failed. Check the failing step before retrying."
+            key="failure-$MODE-$PHASE-$GITHUB_SHA"
+            summary="The $MODE run failed during $PHASE. Check the failing step before retrying."
           else
+            key="review-$CURRENT-$ROUTING"
             summary="Automatic publication paused. Check the reasons in the run log before approval."
           fi
           body="$RUNNER_TEMP/alert.txt"
@@ -103,8 +110,13 @@ jobs:
             echo "Active release: $CURRENT" >> "$body"
             echo "Candidate: $CANDIDATE" >> "$body"
           fi
+          echo "<!-- $key -->" >> "$body"
           existing=$(gh issue list --state open --limit 100 --json number,title,author --jq '.[] | select(.author.login == "app/github-actions" and .title == "Shadowrocket | Automatic update needs attention") | .number' | head -1)
           if [[ -n "$existing" ]]; then
+            previous=$(gh api "repos/$GITHUB_REPOSITORY/issues/$existing" --jq .body)
+            if ! grep -Fq "<!-- $key -->" <<< "$previous"; then
+              gh issue comment "$existing" --body-file "$body"
+            fi
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$existing" -F "body=@$body" --silent
           else
             gh issue create --title "$title" --body-file "$body"

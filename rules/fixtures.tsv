@@ -293,3 +293,18 @@ example-tenant.sinaapp.com DIRECT DIRECT
 example-tenant.ai.studio PROXY DIRECT
 ai.studio PROXY DIRECT
 unlisted-app-tenant.example PROXY PROXY
+
+# Reddit in Hong Kong
+reddit.com PROXY DIRECT
+www.reddit.com PROXY DIRECT
+oauth.reddit.com PROXY DIRECT
+i.redd.it PROXY DIRECT
+v.redd.it PROXY DIRECT
+preview.redd.it PROXY DIRECT
+www.redditstatic.com PROXY DIRECT
+styles.redditmedia.com PROXY DIRECT
+reddit.app.link PROXY DIRECT
+reddit.map.fastly.net PROXY DIRECT
+other.app.link PROXY PROXY
+other.map.fastly.net PROXY PROXY
+reddit.com.example.org PROXY PROXY
