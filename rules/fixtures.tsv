@@ -18,6 +18,10 @@ challenges.cloudflare.com PROXY PROXY
 js.stripe.com PROXY PROXY
 api.stripe.com PROXY PROXY
 gemini.google.com PROXY DIRECT
+meta.ai PROXY DIRECT
+www.meta.ai PROXY DIRECT
+notmeta.ai PROXY PROXY
+meta.ai.example.org PROXY PROXY
 api.perplexity.ai PROXY DIRECT
 grok.com PROXY DIRECT
 api.githubcopilot.com PROXY DIRECT

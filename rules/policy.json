@@ -288,7 +288,9 @@
       ]
     },
     "international-ai": {
-      "suffix": [],
+      "suffix": [
+        "meta.ai"
+      ],
       "exact": [
         "arena.ai"
       ]
