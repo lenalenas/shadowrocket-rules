@@ -110,7 +110,17 @@ waf-captcha-proxy.byteplusapi.com PROXY PROXY
 sf-rc.yhgfb-static.com PROXY PROXY
 different.cloudfront.net PROXY PROXY
 unknown-mtr-tickets.hk PROXY PROXY
-example.hsbc.com.hk PROXY PROXY
+example.hsbc.com.hk DIRECT DIRECT
+hsbc.com DIRECT DIRECT
+online.banking.hsbc.co.uk DIRECT DIRECT
+mobile.hsbc.com.cn DIRECT DIRECT
+api.hsbc.com.sg DIRECT DIRECT
+www.us.hsbc.com DIRECT DIRECT
+hsbc.net DIRECT DIRECT
+login.hsbc.example.org PROXY PROXY
+www.hsbc.com.hk.example.org PROXY PROXY
+fakehsbc.com PROXY PROXY
+a.b.cathaypacific.com DIRECT DIRECT
 poe.ai PROXY PROXY
 www.12306.cn DIRECT DIRECT
 www.allhistory.com DIRECT DIRECT
@@ -283,3 +293,18 @@ example-tenant.sinaapp.com DIRECT DIRECT
 example-tenant.ai.studio PROXY DIRECT
 ai.studio PROXY DIRECT
 unlisted-app-tenant.example PROXY PROXY
+
+# Reddit in Hong Kong
+reddit.com PROXY DIRECT
+www.reddit.com PROXY DIRECT
+oauth.reddit.com PROXY DIRECT
+i.redd.it PROXY DIRECT
+v.redd.it PROXY DIRECT
+preview.redd.it PROXY DIRECT
+www.redditstatic.com PROXY DIRECT
+styles.redditmedia.com PROXY DIRECT
+reddit.app.link PROXY DIRECT
+reddit.map.fastly.net PROXY DIRECT
+other.app.link PROXY PROXY
+other.map.fastly.net PROXY PROXY
+reddit.com.example.org PROXY PROXY
