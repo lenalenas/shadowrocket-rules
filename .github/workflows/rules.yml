@@ -97,7 +97,7 @@ jobs:
           title="Shadowrocket | Automatic update needs attention"
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [[ "$FAILED" == true ]]; then
-            key="failure-$MODE-$PHASE-$GITHUB_SHA"
+            key="failure-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
             summary="The $MODE run failed during $PHASE. Check the failing step before retrying."
           else
             key="review-$CURRENT-$ROUTING"
