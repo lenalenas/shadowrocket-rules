@@ -8,9 +8,9 @@ on:
         type: choice
         options: [seed, online, approve, rollback]
         default: seed
-        description: Preview bundled rules, check upstream, or promote a tested preview
+        description: Preview seed, auto-publish online, approve a held release, or roll back
       release_id:
-        description: Full ID of the preview tested on iPhone (approve only)
+        description: Full target release ID for approve or rollback
         required: false
       previous:
         description: Current v1 release ID, or none for the first promotion
@@ -64,7 +64,7 @@ jobs:
             rid=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release_id"])' "$RUNNER_TEMP/output/manifest.json")
             mv "$RUNNER_TEMP/output" "$RUNNER_TEMP/$rid"
             python3 qa/check_release.py "$RUNNER_TEMP/$rid"
-            python3 rules/publish.py "$pub" --candidate "$RUNNER_TEMP/$rid" --outputs "$GITHUB_OUTPUT"
+            python3 rules/publish.py "$pub" "${flags[@]}" --candidate "$RUNNER_TEMP/$rid" --outputs "$GITHUB_OUTPUT"
           fi
       - name: Publish in one commit
         run: |
@@ -74,17 +74,32 @@ jobs:
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update checked Shadowrocket rules'
             git push origin HEAD:refs/heads/release
           fi
-      - name: Notify Lena of a preview requiring review
-        if: steps.release.outputs.status == 'review'
+      - name: Report a failed check or held update
+        if: failure() || steps.release.outputs.status == 'review'
         env:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE: ${{ steps.release.outputs.rid }}
           CURRENT: ${{ steps.release.outputs.previous }}
+          FAILED: ${{ failure() }}
         run: |
-          title="Review Shadowrocket rules $CANDIDATE"
-          existing=$(gh issue list --state open --search "$CANDIDATE in:title" --json title --jq '.[].title')
-          if ! grep -Fxq "$title" <<< "$existing"; then
-            base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/release/r/$CANDIDATE"
-            printf '%s\n' "@lenalenas Please test the base configuration and Hong Kong module before promotion." "$base/base.conf" "$base/hk.module" "Current v1 ID: $CURRENT" "Candidate ID: $CANDIDATE" > "$RUNNER_TEMP/review.txt"
-            gh issue create --title "$title" --body-file "$RUNNER_TEMP/review.txt"
+          set -eu
+          title="Shadowrocket | Automatic update needs attention"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$FAILED" == true ]]; then
+            summary="The $MODE run failed. Check the failing step before retrying."
+          else
+            summary="Automatic publication paused. Check the reasons in the run log before approval."
+          fi
+          body="$RUNNER_TEMP/alert.txt"
+          echo "@lenalenas $summary" > "$body"
+          echo "$run" >> "$body"
+          if [[ "$FAILED" != true ]]; then
+            echo "Active release: $CURRENT" >> "$body"
+            echo "Candidate: $CANDIDATE" >> "$body"
+          fi
+          existing=$(gh issue list --state open --author 'app/github-actions' --limit 100 --json number,title --jq '.[] | select(.title == "Shadowrocket | Automatic update needs attention") | .number' | head -1)
+          if [[ -n "$existing" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$existing" -F "body=@$body" --silent
+          else
+            gh issue create --title "$title" --body-file "$body"
           fi
