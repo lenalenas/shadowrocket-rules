@@ -1,6 +1,6 @@
 #!name=Default (legacy)
 #!desc=After refreshing base.conf, disable this module.
-# Release 2918804a28a73b3113a468e37efa0552646e1fdbd7c5a7eef4eed8f705b1f7c6
+# Release 74a5ab08713160435c469caef5dc53eff0f28a1ae57abb64b1034a289b8cd29b
 [Rule]
 DOMAIN,account.apple.com,PROXY
 DOMAIN,accounts.google.com,PROXY
@@ -86,6 +86,7 @@ DOMAIN-SUFFIX,oaiusercontent.com,PROXY
 DOMAIN-SUFFIX,openai.com,PROXY
 DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net,PROXY
 DOMAIN-SUFFIX,openai.org,PROXY
+DOMAIN-SUFFIX,openaifoundation.org,PROXY
 DOMAIN-SUFFIX,openaimerge.com,PROXY
 DOMAIN-SUFFIX,recaptcha.net,PROXY
 DOMAIN-SUFFIX,searchgpt.com,PROXY
@@ -960,10 +961,10 @@ IP-CIDR,9.205.94.183/32,PROXY,no-resolve
 IP-CIDR,9.205.94.184/32,PROXY,no-resolve
 IP-CIDR,9.205.94.185/32,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/32,PROXY,no-resolve
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/2918804a28a73b3113a468e37efa0552646e1fdbd7c5a7eef4eed8f705b1f7c6/apple.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/2918804a28a73b3113a468e37efa0552646e1fdbd7c5a7eef4eed8f705b1f7c6/zoom.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/2918804a28a73b3113a468e37efa0552646e1fdbd7c5a7eef4eed8f705b1f7c6/mainland.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/2918804a28a73b3113a468e37efa0552646e1fdbd7c5a7eef4eed8f705b1f7c6/hk-services.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/74a5ab08713160435c469caef5dc53eff0f28a1ae57abb64b1034a289b8cd29b/apple.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/74a5ab08713160435c469caef5dc53eff0f28a1ae57abb64b1034a289b8cd29b/zoom.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/74a5ab08713160435c469caef5dc53eff0f28a1ae57abb64b1034a289b8cd29b/mainland.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/74a5ab08713160435c469caef5dc53eff0f28a1ae57abb64b1034a289b8cd29b/hk-services.list,DIRECT
 # Claude community rules (ma-wenqian): https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/b8054cd055813f9a1b04f5113eef3f0ca13022f2/rules/claude.list
 # MIT License
 # 
@@ -986,8 +987,8 @@ RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE OTHER DEALINGS IN THE
 # SOFTWARE.
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/ed62611d7bee44136a630e233c29e4cd07cf155c/data/openai
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/ed62611d7bee44136a630e233c29e4cd07cf155c/data/anthropic
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/345470dac5b0f053cfa7733a93a8fc5858baed67/data/openai
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/345470dac5b0f053cfa7733a93a8fc5858baed67/data/anthropic
 # MIT License
 # 
 # Copyright (c) 2018-2019 V2Ray
