@@ -1,6 +1,6 @@
 #!name=Default (legacy)
 #!desc=After refreshing base.conf, disable this module.
-# Release 6ffcc7ac23c5f50e58530d6a7143f1d3acbfaba0599d1debd8b9c44e49912a6d
+# Release c90d82d3e88ff5840e7f3a36b17830e9204334d6af7c74de5cd005636e1b0205
 [Rule]
 DOMAIN,account.apple.com,PROXY
 DOMAIN,accounts.google.com,PROXY
@@ -961,10 +961,10 @@ IP-CIDR,9.205.94.183/32,PROXY,no-resolve
 IP-CIDR,9.205.94.184/32,PROXY,no-resolve
 IP-CIDR,9.205.94.185/32,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/32,PROXY,no-resolve
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/6ffcc7ac23c5f50e58530d6a7143f1d3acbfaba0599d1debd8b9c44e49912a6d/apple.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/6ffcc7ac23c5f50e58530d6a7143f1d3acbfaba0599d1debd8b9c44e49912a6d/zoom.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/6ffcc7ac23c5f50e58530d6a7143f1d3acbfaba0599d1debd8b9c44e49912a6d/mainland.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/6ffcc7ac23c5f50e58530d6a7143f1d3acbfaba0599d1debd8b9c44e49912a6d/hk-services.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/c90d82d3e88ff5840e7f3a36b17830e9204334d6af7c74de5cd005636e1b0205/apple.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/c90d82d3e88ff5840e7f3a36b17830e9204334d6af7c74de5cd005636e1b0205/zoom.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/c90d82d3e88ff5840e7f3a36b17830e9204334d6af7c74de5cd005636e1b0205/mainland.list,DIRECT
+RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/r/c90d82d3e88ff5840e7f3a36b17830e9204334d6af7c74de5cd005636e1b0205/hk-services.list,DIRECT
 # Claude community rules (ma-wenqian): https://raw.githubusercontent.com/ma-wenqian/ai-proxy-rules/b8054cd055813f9a1b04f5113eef3f0ca13022f2/rules/claude.list
 # MIT License
 # 
@@ -987,8 +987,8 @@ RULE-SET,https://raw.githubusercontent.com/lenalenas/shadowrocket-rules/release/
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE OTHER DEALINGS IN THE
 # SOFTWARE.
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/a66d7331c93a0268eb9517b57ca288d1e05f9722/data/openai
-# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/a66d7331c93a0268eb9517b57ca288d1e05f9722/data/anthropic
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/eed93f0164d3309ec4e987dbac484223820e1b14/data/openai
+# OpenAI and Anthropic domain records (v2fly): https://raw.githubusercontent.com/v2fly/domain-list-community/eed93f0164d3309ec4e987dbac484223820e1b14/data/anthropic
 # MIT License
 # 
 # Copyright (c) 2018-2019 V2Ray
