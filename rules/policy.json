@@ -153,9 +153,16 @@
       ],
       "exact": [
         "apd-pcdnwxlogin.teg.tencent-cloud.net",
+        "gw.chagee.com",
         "lbs.gtimg.com",
         "lf3-static.bytednsdoc.com",
+        "miniapp.qmai.cn",
+        "miniapp.yaduo.com",
+        "qmwebapi.qmai.cn",
         "v5-dy-o-abtest.zjcdn.com",
+        "webapi.qmai.cn",
+        "webapi2.qmai.cn",
+        "webapiga.qmai.cn",
         "wx.gtimg.com"
       ]
     },
