@@ -288,16 +288,15 @@ not-alipay.example PROXY PROXY
 unrelated.bcebos.com PROXY PROXY
 arbitrary.xip.io PROXY PROXY
 
-# CHAGEE and Atour mini-program hosts in both locations.
+# CHAGEE, QMai, and Atour domain suffixes in both locations.
+chagee.com DIRECT DIRECT
 gw.chagee.com DIRECT DIRECT
-miniapp.qmai.cn DIRECT DIRECT
+qmai.cn DIRECT DIRECT
+test.miniapp.qmai.cn DIRECT DIRECT
+yaduo.com DIRECT DIRECT
 miniapp.yaduo.com DIRECT DIRECT
-qmwebapi.qmai.cn DIRECT DIRECT
-webapi.qmai.cn DIRECT DIRECT
-webapi2.qmai.cn DIRECT DIRECT
-webapiga.qmai.cn DIRECT DIRECT
-unknown-tenant.qmai.cn PROXY PROXY
-test.miniapp.qmai.cn PROXY PROXY
+notchagee.com PROXY PROXY
+notqmai.cn PROXY PROXY
 miniapp.yaduo.com.example.org PROXY PROXY
 
 # A listed suffix covers its subdomains. Separate unknown sites still reach FINAL.
