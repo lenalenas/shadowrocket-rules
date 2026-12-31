@@ -97,6 +97,7 @@
         "allhistory.com",
         "autohome.com.cn",
         "cainiao.com",
+        "chagee.com",
         "cup.com.cn",
         "damai.cn",
         "deepseek.com",
@@ -118,6 +119,7 @@
         "mmbizurl.cn",
         "qchannel01.cn",
         "qlogo.cn",
+        "qmai.cn",
         "qpic.cn",
         "qq.com",
         "qzone.com",
@@ -149,7 +151,8 @@
         "xhscdn.net",
         "xhslink.com",
         "xhsrcdn.com",
-        "xiaohongshu.com"
+        "xiaohongshu.com",
+        "yaduo.com"
       ],
       "exact": [
         "apd-pcdnwxlogin.teg.tencent-cloud.net",
